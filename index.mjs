@@ -58,9 +58,9 @@ export default {
       let result = null;
 
       if (commandName === '自己紹介') {
-        result = await handleProfileCommands(interaction);
+        //result = await handleProfileCommands(interaction);
       } else if (commandName === 'ランダムメッセージ') {
-        result = await handleCollectionCommands(interaction);
+        //result = await handleCollectionCommands(interaction);
       } else if (commandName === 'name') {
         result = await handleSystemCommands(interaction);
       } else if (commandName === 'なでしこ') {
