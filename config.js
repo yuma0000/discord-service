@@ -4,7 +4,7 @@ dotenv.config();
 export const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 export const DISCORD_PUBLIC_KEY = process.env.DISCORD_PUBLIC_KEY;
 export const CLIENT_ID = process.env.CLIENT_ID;
-export const FIREBASE_CREDENTIALS = {
+export const FIREBASE_CREDENTIALS = '{
   "type": "service_account",
   "project_id": "discordbot-384c2",
   "private_key_id": "b685aeff54ee1722ac97eb3ce923f25c990f2297",
@@ -16,7 +16,7 @@ export const FIREBASE_CREDENTIALS = {
   "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
   "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40discordbot-384c2.iam.gserviceaccount.com",
   "universe_domain": "googleapis.com"
-};
+}';
   //process.env.FIREBASE_CREDENTIALS;
 export const ALLOWED_USER_IDS = process.env.ALLOWED_USER_IDS;
 export const ALLOWED_GUILD_IDS = process.env.ALLOWED_GUILD_IDS;
