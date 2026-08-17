@@ -4,9 +4,15 @@ import { FIREBASE_CREDENTIALS } from './config.js';
 
 if (!getApps().length) {
   const credJson = JSON.parse(FIREBASE_CREDENTIALS || '{}');
-  initializeApp({
-    credential: cert(credJson),
-  });
+
+  if (!credJson.project_id) {
+    throw new Error("FIREBASE_CREDENTIALS JSON 内に 'project_id' キーが見つかりません。");
+  }
+  else {
+    initializeApp({
+      credential: cert(credJson),
+    });
+  }
 }
 
 export const db = getFirestore();
