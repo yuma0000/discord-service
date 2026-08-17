@@ -5,9 +5,6 @@ import { FIREBASE_CREDENTIALS } from './config.js';
 if (!getApps().length) {
   const credJson = JSON.parse(FIREBASE_CREDENTIALS || '{}');
 
-  if (!credJson.project_id) {
-    console.log(credJson);
-  }
   initializeApp({
     credential: cert(credJson),
   });
