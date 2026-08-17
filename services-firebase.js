@@ -6,13 +6,11 @@ if (!getApps().length) {
   const credJson = JSON.parse(FIREBASE_CREDENTIALS || '{}');
 
   if (!credJson.project_id) {
-    throw new Error("FIREBASE_CREDENTIALS JSON 内に 'project_id' キーが見つかりません。");
+    console.log(credJson);
   }
-  else {
-    initializeApp({
-      credential: cert(credJson),
-    });
-  }
+  initializeApp({
+    credential: cert(credJson),
+  });
 }
 
 export const db = getFirestore();
