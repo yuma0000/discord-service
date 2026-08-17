@@ -1,0 +1,13 @@
+{
+  "name": "discord-lambda-bot",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.mjs",
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "discord-interactions": "^3.4.0",
+    "dotenv": "^16.4.5",
+    "firebase-admin": "^12.1.0",
+    "nadesiko3": "^3.6.28"
+  }
+}
