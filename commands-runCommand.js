@@ -1,4 +1,4 @@
-import { NakoCompiler } from 'nadesiko3';
+import { NakoCompiler } from './nadesiko3-bundle.mjs';
 import { OriginalPlugin } from './nadesiko_function.js';
 import { checkUserPermission } from './utils-permission.js';
 
