@@ -74,16 +74,55 @@ export default {
 
       let result = null;
 
+      // 3秒以内に終わる可能性が低いコマンド
+      const SLOW_COMMANDS = ['なでしこ', 'svg作成'];
+
+      if (SLOW_COMMANDS.includes(commandName)) {
+        // 先に遅延応答を返す（Discordに「処理中」と表示）
+        ctx.waitUntil((async () => {
+          let result = null;
+          try {
+            if (commandName === 'なでしこ') {
+              result = await handleNadesikoCommand(interaction, env);
+            } else if (commandName === 'svg作成') {
+              result = await handleSvgCreation(interaction, env);
+            }
+          } catch (e) {
+            console.error('Command handler error:', commandName, e.message);
+            result = `エラーが発生しました: ${e.message}`;
+          }
+
+          // フォローアップメッセージを送信
+          await fetch(`https://discord.com/api/v10/webhooks/${interaction.application_id}/${interaction.token}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(
+              typeof result === 'string' ? { content: result } : result
+            ),
+          });
+        })());
+
+        // 3秒以内に遅延応答を返す
+        return new Response(JSON.stringify({
+          type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
+        }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+
+      
       if (commandName === '自己紹介') {
         result = await handleProfileCommands(interaction);
       } else if (commandName === 'ランダムメッセージ') {
         result = await handleCollectionCommands(interaction);
       } else if (commandName === 'name') {
         result = await handleSystemCommands(interaction);
-      } else if (commandName === 'なでしこ') {
-        result = await handleNadesikoCommand(interaction);
-      } else if (commandName === 'svg作成') {
-        result = await handleSvgCreation(interaction);
+      //} else if (commandName === 'なでしこ') {
+        //result = await handleNadesikoCommand(interaction);
+      //} else if (commandName === 'svg作成') {
+        //result = await handleSvgCreation(interaction);
       } else if (commandName === 'Make_is_a_Quate') {
         result = await handleMiqContextMenu(interaction);
       } else if (commandName === '自己紹介を保存するよ！') {
