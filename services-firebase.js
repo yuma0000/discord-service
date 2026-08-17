@@ -2,29 +2,63 @@ import { initializeApp, cert, getApps } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { FIREBASE_CREDENTIALS } from './config.js';
 
-if (!getApps().length) {
-  const credJson = JSON.parse(FIREBASE_CREDENTIALS || '{}');
+let dbInstance = null;
 
-  initializeApp({
-    credential: cert(credJson),
-  });
+function getDb() {
+  if (dbInstance) return dbInstance;
+  if (getApps().length) {
+    dbInstance = getFirestore();
+    return dbInstance;
+  }
+
+  try {
+    const raw = FIREBASE_CREDENTIALS || '{}';
+    let credJson = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (typeof credJson === 'string') credJson = JSON.parse(credJson);
+
+    if (credJson && credJson.project_id) {
+      if (credJson.private_key) {
+        credJson.private_key = credJson.private_key.replace(/\\n/g, '\n');
+      }
+      initializeApp({
+        credential: cert(credJson),
+      });
+      console.log("🔥 Firebase 初期化完了");
+      dbInstance = getFirestore();
+      return dbInstance;
+    } else {
+      console.warn("⚠️ FIREBASE_CREDENTIALS が設定されていないため Firebase はスキップされます。");
+    }
+  } catch (err) {
+    console.error("Firebase 初期化エラー:", err.message);
+  }
+
+  return null;
 }
 
-export const db = getFirestore();
-
+// プロフィール保存
 export async function saveProfile(userId, intro) {
+  const db = getDb();
+  if (!db) return;
   const docRef = db.collection("profiles").doc(userId);
   await docRef.set({ intro }, { merge: true });
 }
 
+// プロフィール読み込み
 export async function loadProfile(userId) {
+  const db = getDb();
+  if (!db) return null;
   const docRef = db.collection("profiles").doc(userId);
   const doc = await docRef.get();
   if (!doc.exists) return null;
   return doc.data().intro;
 }
 
+// コレクション追加・削除・取得処理
 export async function handleDiscordCollections(message, documentName, notMess, addMess, delMess) {
+  const db = getDb();
+  if (!db) return "Firebase 設定が無効のため利用できません。";
+
   try {
     const docRef = db.collection("discord_collections").doc(documentName);
     const doc = await docRef.get();
