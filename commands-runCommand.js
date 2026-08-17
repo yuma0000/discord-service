@@ -1,4 +1,4 @@
-import { NakoCompiler } from './nadesiko3-bundle.mjs';
+import { CNako3 } from './nadesiko3-bundle.mjs';
 import { OriginalPlugin } from './nadesiko_function.js';
 import { checkUserPermission } from './utils-permission.js';
 
@@ -27,7 +27,7 @@ export async function handleNadesikoCommand(interaction) {
   }
 
   const logs = [];
-  const nako = new NakoCompiler();
+  const nako = new CNako3();
   nako.addPlugin(OriginalPlugin);
   nako.setPrint((data) => {
     const text = typeof data === 'object' ? JSON.stringify(data) : String(data);
