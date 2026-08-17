@@ -19,7 +19,7 @@ export async function handleMiqContextMenu(interaction) {
     const y = 80 + (i * 24 * 1.4);
     textSvg += `<text x="50%" y="${y}" text-anchor="middle" font-size="24" font-family="${fontName}" fill="#dddddd">${line}</text>`;
   });
-
+  
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
   <svg width="100%" height="100%" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
     <rect x="0" y="0" width="100%" height="100%" fill="black" />
