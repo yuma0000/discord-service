@@ -1,8 +1,10 @@
-import { CNako3 } from './nadesiko3-bundle.mjs';
 import { OriginalPlugin } from './nadesiko_function.js';
 import { checkUserPermission } from './utils-permission.js';
 
 export async function handleNadesikoCommand(interaction) {
+  // 動的インポート（遅延読み込み）
+  const { CNako3 } = await import('./nadesiko3-bundle.mjs');
+
   const options = interaction.data.options || [];
   const codeOpt = options.find(o => o.name === 'code');
   let rawCode = codeOpt ? codeOpt.value : '';
@@ -47,4 +49,4 @@ export async function handleNadesikoCommand(interaction) {
       }]
     };
   }
-}
+      }
