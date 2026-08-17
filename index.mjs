@@ -17,16 +17,33 @@ export default {
     const timestamp = request.headers.get('x-signature-timestamp');
     const body = await request.text();
 
-    if (!signature || !timestamp || !body) {
-      return new Response('Bad Request', { status: 401 });
+    console.log('method:', request.method);
+    console.log('signature present:', !!signature);
+    console.log('timestamp present:', !!timestamp);
+    console.log('body length:', body.length);
+
+    const publicKey = env.DISCORD_PUBLIC_KEY || process.env.DISCORD_PUBLIC_KEY;
+    console.log('public key present:', !!publicKey);
+    console.log('public key length:', publicKey?.length);
+
+    let parsedBody;
+    try {
+      parsedBody = JSON.parse(body);
+      console.log('interaction type:', parsedBody.type);
+      } catch (e) {
+      console.error('JSON parse error:', e.message);
     }
 
-    // 公開鍵は env から取得
-    const publicKey = env.DISCORD_PUBLIC_KEY || process.env.DISCORD_PUBLIC_KEY;
     const isValidRequest = await verifyKey(body, signature, timestamp, publicKey);
+    console.log('signature verified:', isValidRequest);
 
     if (!isValidRequest) {
-      return new Response('Invalid Request Signature', { status: 401 });
+      console.error('AUTH FAILED: invalid request signature');
+      return new Response('Invalid request signature', { status: 401 });
+    }
+    
+    if (!signature || !timestamp || !body) {
+      return new Response('Bad Request', { status: 401 });
     }
 
     const interaction = JSON.parse(body);
