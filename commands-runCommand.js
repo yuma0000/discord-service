@@ -37,7 +37,7 @@ export async function handleNadesikoCommand(interaction) {
   });
 
   try {
-    await nako.runReset(rawCode, '');
+    await nako.runReset(rawCode, 'file:///main.nako3');
     const output = logs.join('\n').trim() || '(表示出力なし)';
     return output.length > 1800 ? output.slice(0, 1800) + '\n... (省略されました)' : output;
   } catch (err) {
