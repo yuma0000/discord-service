@@ -2,6 +2,14 @@ import { OriginalPlugin } from './nadesiko_function.js';
 import { checkUserPermission } from './utils-permission.js';
 
 export async function handleNadesikoCommand(interaction) {
+  // Workers環境で __dirname と process.cwd() をモック
+  if (typeof globalThis.__dirname === 'undefined') {
+    globalThis.__dirname = '/';
+  }
+  if (typeof process.cwd === 'undefined') {
+    process.cwd = () => '/';
+  }
+  
   // 動的インポート（遅延読み込み）
   const { CNako3 } = await import('./nadesiko3-bundle.mjs');
 
@@ -49,4 +57,4 @@ export async function handleNadesikoCommand(interaction) {
       }]
     };
   }
-      }
+}
