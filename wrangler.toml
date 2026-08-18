@@ -5,5 +5,5 @@ compatibility_flags = [ "nodejs_compat" ]
 
 [define]
 "import.meta.url" = '"file:///index.js"'
-'require("fs")' = '{ existsSync: () => false, readFileSync: () => "", writeFileSync: () => {}, statSync: () => ({ isFile: () => false, isDirectory: () => false }), readdirSync: () => [], mkdirSync: () => {}, unlinkSync: () => {} }'
-'require("node:fs")' = '{ existsSync: () => false, readFileSync: () => "", writeFileSync: () => {}, statSync: () => ({ isFile: () => false, isDirectory: () => false }), readdirSync: () => [], mkdirSync: () => {}, unlinkSync: () => {} }'
+'"fs"' = '"./mock-fs.js"'
+'"node:fs"' = '"./mock-fs.js"'
