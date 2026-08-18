@@ -4,7 +4,7 @@
   "type": "module",
   "main": "index.mjs",
   "scripts": {
-    "postinstall": "node --input-type=module -e \"import fs from 'fs'; if(fs.existsSync('nadesiko3-bundle.mjs')){let c=fs.readFileSync('nadesiko3-bundle.mjs','utf8').replaceAll('node:fs','./mock-fs.js').replaceAll('\\\"fs\\\"','\\\"./mock-fs.js\\\"');fs.writeFileSync('nadesiko3-bundle.mjs',c);}\"",
+    "postinstall": "node patch.js"
   },
   "dependencies": {
     "discord-interactions": "^3.4.0",
