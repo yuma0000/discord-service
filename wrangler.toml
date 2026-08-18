@@ -5,4 +5,4 @@ compatibility_flags = [ "nodejs_compat" ]
 
 [define]
 "import.meta.url" = '"file:///index.js"'
-"node:js" = '"./mock-fs.js"'
+"node\:js" = '"./mock-fs.js"'
