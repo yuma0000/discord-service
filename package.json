@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "main": "index.mjs",
+  "scripts": {
+      "postinstall": `node -e "const fs=require('fs'); let c=fs.readFileSync('nadesiko3-bundle.mjs','utf8'); c=c.replaceAll('\"node:fs\"', '\"./mock-fs.js\"').replaceAll('\'node:fs\'', '\'./mock-fs.js\'').replaceAll('\"fs\"', '\"./mock-fs.js\"').replaceAll('\'fs\'', '\'./mock-fs.js\''); fs.writeFileSync('nadesiko3-bundle.mjs', c);"`
+  },
   "dependencies": {
     "discord-interactions": "^3.4.0",
     "dotenv": "^16.4.5",
