@@ -3,6 +3,7 @@ import { handleProfileCommands, handleProfileContextMenu } from '../commands-pro
 import { handleCollectionCommands } from '../commands-collectionCommands.js';
 import { handleSystemCommands } from '../commands-systemCommands.js';
 import { handleNadesikoCommand } from '../commands-runCommand.js';
+import { DISCORD_PUBLIC_KEY } from '../config.js';
 
 export default async function handler(req, res) {
   // POST リクエスト以外は拒否
@@ -21,7 +22,7 @@ export default async function handler(req, res) {
     rawBody,
     signature,
     timestamp,
-    process.env.DISCORD_PUBLIC_KEY
+    DISCORD_PUBLIC_KEY
   );
 
   if (!isValid) {
