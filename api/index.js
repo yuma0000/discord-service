@@ -1,9 +1,9 @@
 import { verifyKey, InteractionType, InteractionResponseType } from 'discord-interactions';
-import { handleProfileCommands, handleProfileContextMenu } from './commands-profileCommands.js';
-import { handleCollectionCommands } from './commands-collectionCommands.js';
-import { handleSystemCommands } from './commands-systemCommands.js';
-import { handleNadesikoCommand } from './commands-runCommand.js';
-import { DISCORD_PUBLIC_KEY } from './config.js';
+import { handleProfileCommands, handleProfileContextMenu } from '../js/commands-profileCommands.js';
+import { handleCollectionCommands } from '../js/commands-collectionCommands.js';
+import { handleSystemCommands } from '../js/commands-systemCommands.js';
+import { handleNadesikoCommand } from '../js/commands-runCommand.js';
+import { DISCORD_PUBLIC_KEY } from '../js/config.js';
 
 export default async function handler(req, res) {
   // POST リクエスト以外は拒否
