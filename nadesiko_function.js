@@ -1,4 +1,11 @@
 export const OriginalPlugin = {
+  'meta': {
+    type: 'plugin',
+    stream: 'nadesiko3',
+    version: '3.6.0',
+    author: 'manimania',
+    native: false
+  },
   'JS実行': {
     type: 'func',
     josi: [['を', 'の']],
