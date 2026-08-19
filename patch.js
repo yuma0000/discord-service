@@ -4,22 +4,27 @@ try {
   if (fs.existsSync('nadesiko3-bundle.mjs')) {
     let content = fs.readFileSync('nadesiko3-bundle.mjs', 'utf8');
 
-    // CJS / ESM 両対応のダミーオブジェクト定義
-    const dummyFs = `{ default: { existsSync: () => false, readFileSync: () => '', writeFileSync: () => {}, statSync: () => ({ isFile: () => false, isDirectory: () => false }), readdirSync: () => [], mkdirSync: () => {}, unlinkSync: () => {} }, existsSync: () => false, readFileSync: () => '', writeFileSync: () => {}, statSync: () => ({ isFile: () => false, isDirectory: () => false }), readdirSync: () => [], mkdirSync: () => {}, unlinkSync: () => {} }`;
+    // 1. constants (定数オブジェクト) を含めた完全なダミー fs オブジェクト定義
+    const dummyFs = `{ default: { constants: { F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, O_RDONLY: 0, O_WRONLY: 1, O_RDWR: 2, O_CREAT: 64, O_EXCL: 128 }, existsSync: () => false, readFileSync: () => '', writeFileSync: () => {}, statSync: () => ({ isFile: () => false, isDirectory: () => false }), readdirSync: () => [], mkdirSync: () => {}, unlinkSync: () => {} }, constants: { F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, O_RDONLY: 0, O_WRONLY: 1, O_RDWR: 2, O_CREAT: 64, O_EXCL: 128 }, existsSync: () => false, readFileSync: () => '', writeFileSync: () => {}, statSync: () => ({ isFile: () => false, isDirectory: () => false }), readdirSync: () => [], mkdirSync: () => {}, unlinkSync: () => {} }`;
 
     const lines = content.split('\n').map(line => {
+      // 2. hasOwnProperty の呼び出しを Object.prototype.hasOwnProperty.call(obj, ...) に安全化
+      if (line.includes('.hasOwnProperty(')) {
+        line = line.replace(/([a-zA-Z0-9_$]+)\.hasOwnProperty\(/g, 'Object.prototype.hasOwnProperty.call($1, ');
+      }
+
       if (line.includes('fs')) {
-        // 1. import 文の置換
+        // 3. import 文の置換
         line = line.replace(/import\s+([a-zA-Z0-9_$]+)\s+from\s+['"](?:node:)?fs['"];?/g, `var $1 = ${dummyFs};`);
         line = line.replace(/import\s+\*\s+as\s+([a-zA-Z0-9_$]+)\s+from\s+['"](?:node:)?fs['"];?/g, `var $1 = ${dummyFs};`);
 
-        // 2. __toESM(require("node:fs")) 等の関数呼び出し置換
+        // 4. __toESM(require("node:fs")) 等の関数呼び出し置換
         line = line.replace(/__toESM\s*\(\s*(?:__require|require)\s*\(\s*['"](?:node:)?fs['"]\s*\)\s*\)/g, dummyFs);
 
-        // 3. require("node:fs") 単体の置換
+        // 5. require("node:fs") 単体の置換
         line = line.replace(/require\(['"](?:node:)?fs['"]\)/g, dummyFs);
 
-        // 4. 過去のパッチで残ってしまった __{ や __toESM{ の崩れを強制修復
+        // 6. 崩れ文字 __{ の自動修復
         line = line.replace(/__(?:toESM|require)?\s*\{/g, '{');
         line = line.replace(/_+\{/g, '{');
       }
@@ -27,7 +32,7 @@ try {
     });
 
     fs.writeFileSync('nadesiko3-bundle.mjs', lines.join('\n'));
-    console.log('✅ nadesiko3-bundle.mjs パッチ修正完了 (崩れ文字クリーンアップ適用済み)！');
+    console.log('✅ nadesiko3-bundle.mjs パッチ修正完了 (fs.constants & hasOwnProperty 安全化適用済み)！');
   }
 } catch (err) {
   console.error('⚠️ パッチ処理エラー:', err.message);
