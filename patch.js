@@ -39,4 +39,36 @@ try {
       if (line.includes('child_process')) {
         line = line.replace(/import\s+([a-zA-Z0-9_$]+)\s+from\s+['"](?:node:)?child_process['"];?/g, `var $1 = ${dummyChildProcess};`);
         line = line.replace(/import\s+\*\s+as\s+([a-zA-Z0-9_$]+)\s+from\s+['"](?:node:)?child_process['"];?/g, `var $1 = ${dummyChildProcess};`);
-        line = line.replace(/__toESM\s*\(\
+        line = line.replace(/__toESM\s*\(\s*(?:__require|require)\s*\(\s*['"](?:node:)?child_process['"]\s*\)\s*\)/g, dummyChildProcess);
+        line = line.replace(/require\(['"](?:node:)?child_process['"]\)/g, dummyChildProcess);
+      }
+
+      // 7. os / node:os の置換
+      if (line.includes('os')) {
+        line = line.replace(/import\s+([a-zA-Z0-9_$]+)\s+from\s+['"](?:node:)?os['"];?/g, `var $1 = ${dummyOs};`);
+        line = line.replace(/import\s+\*\s+as\s+([a-zA-Z0-9_$]+)\s+from\s+['"](?:node:)?os['"];?/g, `var $1 = ${dummyOs};`);
+        line = line.replace(/__toESM\s*\(\s*(?:__require|require)\s*\(\s*['"](?:node:)?os['"]\s*\)\s*\)/g, dummyOs);
+        line = line.replace(/require\(['"](?:node:)?os['"]\)/g, dummyOs);
+      }
+
+      // 8. net, tls の置換
+      if (line.includes('net') || line.includes('tls')) {
+        line = line.replace(/import\s+([a-zA-Z0-9_$]+)\s+from\s+['"](?:node:)?(?:net|tls)['"];?/g, `var $1 = ${dummyNet};`);
+        line = line.replace(/import\s+\*\s+as\s+([a-zA-Z0-9_$]+)\s+from\s+['"](?:node:)?(?:net|tls)['"];?/g, `var $1 = ${dummyNet};`);
+        line = line.replace(/__toESM\s*\(\s*(?:__require|require)\s*\(\s*['"](?:node:)?(?:net|tls)['"]\s*\)\s*\)/g, dummyNet);
+        line = line.replace(/require\(['"](?:node:)?(?:net|tls)['"]\)/g, dummyNet);
+      }
+
+      // 9. 全体共通: 崩れ文字 __{ や __toESM{ の自動強制的修復 (全行対象)
+      line = line.replace(/__(?:toESM|require)?\s*\{/g, '{');
+      line = line.replace(/_+\{/g, '{');
+
+      return line;
+    });
+
+    fs.writeFileSync('nadesiko3-bundle.mjs', lines.join('\n'));
+    console.log('✅ nadesiko3-bundle.mjs パッチ修正完了 (fs, child_process, os, net, tls 完全対応版)！');
+  }
+} catch (err) {
+  console.error('⚠️ パッチ処理エラー:', err.message);
+}
