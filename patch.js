@@ -27,8 +27,6 @@ try {
         line = line.replace(/import\s+\*\s+as\s+([a-zA-Z0-9_$]+)\s+from\s+['"](?:node:)?fs['"];?/g, `var $1 = ${dummyFs};`);
         line = line.replace(/__toESM\s*\(\s*(?:__require|require)\s*\(\s*['"](?:node:)?fs['"]\s*\)\s*\)/g, dummyFs);
         line = line.replace(/require\(['"](?:node:)?fs['"]\)/g, dummyFs);
-        line = line.replace(/__(?:toESM|require)?\s*\{/g, '{');
-        line = line.replace(/_+\{/g, '{');
       }
 
       // 4. child_process / node:child_process の置換
@@ -39,12 +37,16 @@ try {
         line = line.replace(/require\(['"](?:node:)?child_process['"]\)/g, dummyChildProcess);
       }
 
+      // ★ 5. 全体共通: 崩れ文字 __{ や __toESM{ の自動強制的修復 (全行対象)
+      line = line.replace(/__(?:toESM|require)?\s*\{/g, '{');
+      line = line.replace(/_+\{/g, '{');
+
       return line;
     });
 
     fs.writeFileSync('nadesiko3-bundle.mjs', lines.join('\n'));
-    console.log('✅ nadesiko3-bundle.mjs パッチ修正完了 (fs & child_process 完全対応版)！');
+    console.log('✅ nadesiko3-bundle.mjs パッチ修正完了 (全行クリーンアップ適用済み)！');
   }
 } catch (err) {
   console.error('⚠️ パッチ処理エラー:', err.message);
-                            }
+}
