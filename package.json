@@ -2,7 +2,7 @@
   "name": "discord-bot-system",
   "version": "1.0.0",
   "type": "module",
-  "main": "index.mjs",
+  "main": "api/index.mjs",
   "dependencies": {
     "discord-interactions": "^3.4.0",
     "dotenv": "^16.4.5",
