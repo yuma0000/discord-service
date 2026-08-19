@@ -30,8 +30,11 @@ export async function handleNadesikoCommand(interaction) {
 
   const logs = [];
   const nako = new CNako3();
+  
+  // ★ 基本命令プラグインの登録（「表示」等の標準関数を有効化）
+  nako.addBasicPlugins();
 
-  // プラグイン登録 (安全ガード付き)
+  // ★ カスタムプラグインの登録
   if (OriginalPlugin) {
     try {
       nako.addPlugin(OriginalPlugin);
@@ -40,13 +43,16 @@ export async function handleNadesikoCommand(interaction) {
     }
   }
 
-  nako.setPrint((data) => {
-    const text = typeof data === 'object' ? JSON.stringify(data) : String(data);
+  // ★ 正しい出力受信用リスナー (nako.setPrint ではなく logger を使用)
+  const stdoutListener = (data) => {
+    const text = typeof data === 'object' ? (data.noColor || JSON.stringify(data)) : String(data);
     if (text) logs.push(text);
-  });
+  };
+
+  nako.logger.addListener('stdout', stdoutListener);
 
   try {
-    await nako.runReset(rawCode, 'main.nako3');
+    await nako.runAsync(rawCode, 'main.nako3');
     const output = logs.join('\n').trim() || '(表示出力なし)';
     return output.length > 1800 ? output.slice(0, 1800) + '\n... (省略されました)' : output;
   } catch (err) {
@@ -57,5 +63,10 @@ export async function handleNadesikoCommand(interaction) {
         fields: [{ name: '❌ エラー内容', value: `\`\`\`text\n${(err.message || String(err)).slice(0, 1000)}\n\`\`\`` }]
       }]
     };
+  } finally {
+    // リスナー解除 (メモリリーク防止)
+    try {
+      nako.logger.removeListener('stdout', stdoutListener);
+    } catch (e) {}
   }
-}
+  }
