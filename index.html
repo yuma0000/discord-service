@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ManiMania Discord Application | Vercel Powered</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background-color: #0d1117;
+      color: #c9d1d9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #5865F2 0%, #a855f7 50%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-card {
+      background: rgba(22, 27, 34, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(48, 54, 61, 0.8);
+    }
+    .glass-card:hover {
+      border-color: rgba(88, 101, 242, 0.5);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Navigation -->
+  <nav class="border-b border-gray-800 bg-gray-900/50 backdrop-blur fixed w-full z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white text-xl shadow-lg shadow-indigo-500/30">
+          🔥
+        </div>
+        <span class="font-bold text-lg text-white tracking-wide">ManiMania Bot</span>
+      </div>
+      <div class="flex items-center space-x-6 text-sm">
+        <a href="#features" class="hover:text-white transition">機能</a>
+        <a href="#architecture" class="hover:text-white transition">システム</a>
+        <a href="#status" class="hover:text-white transition">ステータス</a>
+        <!-- ★ここに自分のBotの招待リンクを貼ります -->
+        <a href="YOUR_DISCORD_BOT_INVITE_URL" target="_blank" rel="noopener noreferrer" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-lg transition shadow-md shadow-indigo-600/20">
+          Botを招待
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="pt-32 pb-16 px-4 text-center relative overflow-hidden">
+    <div class="absolute inset-0 -z-10 flex items-center justify-center">
+      <div class="w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-3xl"></div>
+    </div>
+    
+    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-gray-800/80 border border-gray-700 text-xs text-gray-300 mb-6">
+      <span class="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>Vercel Serverless × Discord Interactions 正常稼働中</span>
+    </div>
+
+    <h1 class="text-4xl md:text-6xl font-extrabold mb-6 tracking-tight">
+      次世代の Discord 体験を<br>
+      <span class="gradient-text">高速＆安全なサーバーレス</span> で。
+    </h1>
+
+    <p class="max-w-2xl mx-auto text-gray-400 text-base md:text-lg mb-8 leading-relaxed">
+      「なでしこ3」コード実行機能・Firebase連動プロフィール保持・SVG処理など、豊富な機能を備えた Discord アプリケーション。Vercel Serverless インフラ上で爆速応答します。
+    </p>
+
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+      <!-- ★ここに自分のBotの招待リンクを貼ります -->
+      <a href="YOUR_DISCORD_BOT_INVITE_URL" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center space-x-2">
+        <i class="fa-brands fa-discord text-xl"></i>
+        <span>Discord サーバーに追加する</span>
+      </a>
+      <a href="#features" class="w-full sm:w-auto bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold px-8 py-3.5 rounded-xl border border-gray-700 transition">
+        機能一覧を見る
+      </a>
+    </div>
+  </header>
+
+  <!-- Features Section -->
+  <section id="features" class="max-w-6xl mx-auto px-4 py-12 w-full">
+    <div class="text-center mb-12">
+      <h2 class="text-2xl md:text-3xl font-bold text-white mb-3">主な搭載機能</h2>
+      <p class="text-gray-400 text-sm">Discordのスラッシュコマンドから瞬時に呼び出し可能です</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Card 1 -->
+      <div class="glass-card p-6 rounded-2xl transition duration-300 hover:-translate-y-1">
+        <div class="w-12 h-12 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center text-2xl mb-4">
+          🌸
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2">/なでしこ</h3>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          日本語プログラミング言語「なでしこ3」を Discord 上で安全に実行・評価し、実行結果を返却します。
+        </p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="glass-card p-6 rounded-2xl transition duration-300 hover:-translate-y-1">
+        <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-2xl mb-4">
+          👤
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2">/自己紹介</h3>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          ユーザーごとの自己紹介プロフィールを Firebase Firestore クラウドDBに保存・読み込みできます。
+        </p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="glass-card p-6 rounded-2xl transition duration-300 hover:-translate-y-1">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-2xl mb-4">
+          💬
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2">/ランダムメッセージ</h3>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          カスタムメッセージの登録・削除・ランダム抽出機能。コミュニティの交流を活性化します。
+        </p>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="glass-card p-6 rounded-2xl transition duration-300 hover:-translate-y-1">
+        <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-2xl mb-4">
+          🎨
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2">/svg作成 & MiQ</h3>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          SVGコードのプレビュー表示や、発言をかっこよく画像化する Make is a Quote 機能を提供。
+        </p>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="glass-card p-6 rounded-2xl transition duration-300 hover:-translate-y-1">
+        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-2xl mb-4">
+          🔒
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2">アクセスコントロール</h3>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          特定のユーザーIDやサーバーID（Guild ID）のみ実行を許可する安全なセキュリティガードを完備。
+        </p>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="glass-card p-6 rounded-2xl transition duration-300 hover:-translate-y-1">
+        <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-2xl mb-4">
+          ⚡
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2">HTTP Interactions</h3>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          WebSocket接続不要の HTTP Webhook 方式。接続切れやタイムアウトのない快適な応答性。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture Section -->
+  <section id="architecture" class="max-w-6xl mx-auto px-4 py-12 w-full">
+    <div class="glass-card rounded-3xl p-8 border border-gray-800">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+        <div class="space-y-4 max-w-xl">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">System Architecture</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-white">Vercel Serverless インフラ</h2>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            本アプリケーションは Vercel の Serverless Functions (`/api`) 上で動作しています。
+            Discord から送信される全リクエストは Ed25519 署名により厳格に検証され、ミリ秒単位で高速処理されます。
+          </p>
+          <div class="flex items-center space-x-4 text-xs text-gray-400 pt-2">
+            <span class="flex items-center"><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Node.js ES Modules</span>
+            <span class="flex items-center"><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Firebase Admin SDK</span>
+            <span class="flex items-center"><i class="fa-solid fa-check text-emerald-400 mr-1.5"></i> Ed25519 Verified</span>
+          </div>
+        </div>
+
+        <div class="w-full md:w-auto flex flex-col gap-3 min-w-[240px]">
+          <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 text-center">
+            <p class="text-xs text-gray-500 mb-1">Bot Webhook エンドポイント</p>
+            <p class="text-sm font-mono text-indigo-300">/api</p>
+          </div>
+          <div class="bg-gray-900 p-4 rounded-xl border border-gray-800 text-center">
+            <p class="text-xs text-gray-500 mb-1">ホスティング プラットフォーム</p>
+            <p class="text-sm font-semibold text-white flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 512 512"><path d="M256 48L512 464H0L256 48z"/></svg>
+              Vercel Serverless
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="status" class="border-t border-gray-800 py-8 bg-gray-950/50">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+      <p>© 2026 ManiMania Discord Application. All rights reserved.</p>
+      <div class="flex items-center space-x-6">
+        <a href="#" class="hover:text-gray-300 transition">プライバシーポリシー</a>
+        <a href="#" class="hover:text-gray-300 transition">利用規約</a>
+        <a href="https://discord.com/developers/docs" target="_blank" rel="noopener noreferrer" class="hover:text-gray-300 transition">Discord API</a>
+        <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" class="hover:text-gray-300 transition">Vercel</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+    </html>
