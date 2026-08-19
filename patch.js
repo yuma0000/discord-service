@@ -8,9 +8,9 @@ try {
     const dummyFs = `{ default: { constants: { F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, O_RDONLY: 0, O_WRONLY: 1, O_RDWR: 2, O_CREAT: 64, O_EXCL: 128 }, existsSync: () => false, readFileSync: () => '', writeFileSync: () => {}, statSync: () => ({ isFile: () => false, isDirectory: () => false }), readdirSync: () => [], mkdirSync: () => {}, unlinkSync: () => {} }, constants: { F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, O_RDONLY: 0, O_WRONLY: 1, O_RDWR: 2, O_CREAT: 64, O_EXCL: 128 }, existsSync: () => false, readFileSync: () => '', writeFileSync: () => {}, statSync: () => ({ isFile: () => false, isDirectory: () => false }), readdirSync: () => [], mkdirSync: () => {}, unlinkSync: () => {} }`;
 
     const lines = content.split('\n').map(line => {
-      // 1. .native 参照の完全安全化: x.native -> (x ? x.native : undefined)
+      // 1. .native 参照の安全化 (代入先 `= ...` ではない参照のみ安全化)
       if (line.includes('.native')) {
-        line = line.replace(/([a-zA-Z0-9_$.]+)\.native/g, '($1 ? $1.native : undefined)');
+        line = line.replace(/([a-zA-Z0-9_$.]+)\.native(?!\s*=[^=])/g, '($1 ? $1.native : undefined)');
       }
 
       // 2. hasOwnProperty の完全安全化
@@ -37,7 +37,7 @@ try {
     });
 
     fs.writeFileSync('nadesiko3-bundle.mjs', lines.join('\n'));
-    console.log('✅ nadesiko3-bundle.mjs パッチ修正完了 (.native 安全化適用済み)！');
+    console.log('✅ nadesiko3-bundle.mjs パッチ修正完了 (代入文除外版)！');
   }
 } catch (err) {
   console.error('⚠️ パッチ処理エラー:', err.message);
