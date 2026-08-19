@@ -1,5 +1,5 @@
 import { REST, Routes, SlashCommandBuilder, ContextMenuCommandBuilder, ApplicationCommandType } from 'discord.js';
-import { DISCORD_TOKEN, CLIENT_ID } from './config.js';
+import { DISCORD_TOKEN, CLIENT_ID } from '../js/config.js';
 
 const commands = [
   new SlashCommandBuilder().setName('自己紹介').setDescription('自己紹介を保存または表示をします').addStringOption(opt => opt.setName('text').setDescription('自己紹介を入力してね、何も無ければ表示をします。')),
