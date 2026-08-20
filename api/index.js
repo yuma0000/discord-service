@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ type: InteractionResponseType.PONG });
   }
 
-   // 2. スラッシュコマンド (Type 2)
+  // 2. スラッシュコマンド (Type 2)
   if (interaction.type === InteractionType.APPLICATION_COMMAND) {
     const commandName = interaction.data.name;
 
@@ -44,7 +44,6 @@ export default async function handler(req, res) {
       const codeOpt = options.find(o => o.name === 'code');
       const isEphemeral = options.find(o => o.name === 'ephemeral')?.value || false;
 
-      // 【パターン A】 /なでしこ code: ... が直接入力された場合 ➔ 即時実行して結果パネルを返す
       if (codeOpt && codeOpt.value) {
         const userId = interaction.member?.user?.id || interaction.user?.id;
         const responseData = await handleNadesikoCode(codeOpt.value, userId);
@@ -54,9 +53,7 @@ export default async function handler(req, res) {
           type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
           data: responseData
         });
-      } 
-      // 【パターン B】 /なでしこ だけ実行された場合 ➔ 入力フォーム (Modal) を開く
-      else {
+      } else {
         return res.status(200).json(getNadesikoModal());
       }
     }
@@ -86,27 +83,23 @@ export default async function handler(req, res) {
     });
   }
 
-
-  // 3. ボタン押下イベント (Type 3: MESSAGE_COMPONENT)
+  // 3. ボタン押下イベント (Type 3)
   if (interaction.type === InteractionType.MESSAGE_COMPONENT) {
     const customId = interaction.data.custom_id;
 
-    // 「編集・再実行」ボタンが押されたら入力フォームを開く
     if (customId === 'nako_reedit_button') {
       return res.status(200).json(getNadesikoModal());
     }
   }
 
-  // 4. モーダル（フォーム送信）イベント (Type 5: MODAL_SUBMIT)
+  // 4. モーダル送信イベント (Type 5)
   if (interaction.type === InteractionType.MODAL_SUBMIT) {
     const customId = interaction.data.custom_id;
 
     if (customId === 'nako_modal') {
-      // フォームに入力されたコードを取得
       const rawCode = interaction.data.components[0].components[0].value;
       const userId = interaction.member?.user?.id || interaction.user?.id;
 
-      // コードの実行と結果パネルの返却
       const responseData = await handleNadesikoCode(rawCode, userId);
 
       return res.status(200).json({
@@ -117,3 +110,4 @@ export default async function handler(req, res) {
   }
 
   return res.status(400).send('Unknown interaction type');
+}
