@@ -35,13 +35,30 @@ export default async function handler(req, res) {
     return res.status(200).json({ type: InteractionResponseType.PONG });
   }
 
-  // 2. スラッシュコマンド (Type 2)
+   // 2. スラッシュコマンド (Type 2)
   if (interaction.type === InteractionType.APPLICATION_COMMAND) {
     const commandName = interaction.data.name;
 
-    // /なでしこ 実行時は入力フォーム (Modal) を開く
     if (commandName === 'なでしこ') {
-      return res.status(200).json(getNadesikoModal());
+      const options = interaction.data.options || [];
+      const codeOpt = options.find(o => o.name === 'code');
+      const isEphemeral = options.find(o => o.name === 'ephemeral')?.value || false;
+
+      // 【パターン A】 /なでしこ code: ... が直接入力された場合 ➔ 即時実行して結果パネルを返す
+      if (codeOpt && codeOpt.value) {
+        const userId = interaction.member?.user?.id || interaction.user?.id;
+        const responseData = await handleNadesikoCode(codeOpt.value, userId);
+        if (isEphemeral) responseData.flags = 64;
+
+        return res.status(200).json({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: responseData
+        });
+      } 
+      // 【パターン B】 /なでしこ だけ実行された場合 ➔ 入力フォーム (Modal) を開く
+      else {
+        return res.status(200).json(getNadesikoModal());
+      }
     }
 
     let result = null;
@@ -68,6 +85,7 @@ export default async function handler(req, res) {
       data: responseData
     });
   }
+
 
   // 3. ボタン押下イベント (Type 3: MESSAGE_COMPONENT)
   if (interaction.type === InteractionType.MESSAGE_COMPONENT) {
@@ -99,4 +117,3 @@ export default async function handler(req, res) {
   }
 
   return res.status(400).send('Unknown interaction type');
-}
