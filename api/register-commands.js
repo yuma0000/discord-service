@@ -1,13 +1,13 @@
 import { REST, Routes, SlashCommandBuilder, ContextMenuCommandBuilder, ApplicationCommandType } from 'discord.js';
-import { DISCORD_TOKEN, CLIENT_ID } from '../js/config.js';
+import { DISCORD_TOKEN } from '../js/config.js';
 
 const commands = [
   new SlashCommandBuilder()
     .setName('自己紹介')
     .setDescription('自己紹介を保存または表示をします')
     .addStringOption(opt => opt.setName('text').setDescription('自己紹介を入力してね、何も無ければ表示をします。'))
-    .setIntegrationTypes([0, 1]) // 0: サーバー導入, 1: ユーザー追加
-    .setContexts([0, 1, 2]),      // 0: サーバー, 1: Bot DM, 2: 他鯖/グループDM
+    .setIntegrationTypes([0, 1])
+    .setContexts([0, 1, 2]),
 
   new SlashCommandBuilder()
     .setName('name')
@@ -45,30 +45,24 @@ const commands = [
     .setContexts([0, 1, 2]),
 ];
 
-async function registerCommands() {
+export default async function handler(req, res) {
   const rest = new REST({ version: '10' }).setToken(DISCORD_TOKEN);
   try {
-    console.log('スラッシュコマンドの同期を開始します...');
+    const appId = process.env.CLIENT_ID;
+    const existingCommands = await rest.get(Routes.applicationCommands(appId));
 
-    // 1. 既存の登録済みコマンドを取得
-    const existingCommands = await rest.get(Routes.applicationCommands(CLIENT_ID));
-
-    // 2. Entry Point コマンド (Type 4) を削除せずに維持 (エラー 50240 対策)
     const entryPointCommand = Array.isArray(existingCommands)
       ? existingCommands.find(cmd => cmd.type === 4)
       : null;
 
     const payload = [...commands];
-    if (entryPointCommand) {
-      payload.push(entryPointCommand);
-    }
+    if (entryPointCommand) payload.push(entryPointCommand);
 
-    // 3. コマンドを一括更新 (PUT)
-    await rest.put(Routes.applicationCommands(CLIENT_ID), { body: payload });
-    console.log('✅ スラッシュコマンドの同期が完了しました！');
+    await rest.put(Routes.applicationCommands(appId), { body: payload });
+    
+    return res.status(200).send('✅ スラッシュコマンドの同期が完了しました！');
   } catch (error) {
-    console.error('❌ 同期失敗:', error);
+    console.error(error);
+    return res.status(500).send(`❌ 同期失敗: ${error.message}`);
   }
 }
-
-registerCommands();
