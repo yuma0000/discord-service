@@ -3,10 +3,25 @@ import { handleProfileCommands, handleProfileContextMenu } from '../js/commands-
 import { handleCollectionCommands } from '../js/commands-collectionCommands.js';
 import { handleSystemCommands } from '../js/commands-systemCommands.js';
 import { handleNadesikoCommand } from '../js/commands-runCommand.js';
-import { DISCORD_PUBLIC_KEY } from '../js/config.js';
+import { handleSvgCreation, handleMiqContextMenu } from '../js/commands-svgCommands.js';
+
+// ★ Vercel の自動ボディパースを無効化（署名検証を100%正確に行うため）
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
+// 生のリクエストストリームを読み込むヘルパー関数
+async function getRawBody(req) {
+  const chunks = [];
+  for await (const chunk of req) {
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
 
 export default async function handler(req, res) {
-  // POST リクエスト以外は拒否
   if (req.method !== 'POST') {
     return res.status(405).send('Method Not Allowed');
   }
@@ -14,29 +29,29 @@ export default async function handler(req, res) {
   const signature = req.headers['x-signature-ed25519'];
   const timestamp = req.headers['x-signature-timestamp'];
   
-  // Vercel では req.body が自動的にオブジェクト化されている場合があるため文字列化
-  const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
+  // 生のボディを取得
+  const rawBody = await getRawBody(req);
 
-  // 1. Discord 署名検証
+  // 1. Discord 署名検証 (Ed25519)
   const isValid = verifyKey(
     rawBody,
     signature,
     timestamp,
-    DISCORD_PUBLIC_KEY
+    process.env.DISCORD_PUBLIC_KEY
   );
 
   if (!isValid) {
     return res.status(401).send('Invalid request signature');
   }
 
-  const interaction = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+  const interaction = JSON.parse(rawBody);
 
   // 2. PING (Discord検証用) -> PONG
   if (interaction.type === InteractionType.PING) {
     return res.status(200).json({ type: InteractionResponseType.PONG });
   }
 
-  // 3. スラッシュコマンドの処理
+  // 3. スラッシュコマンド & コンテキストメニュー処理
   if (interaction.type === InteractionType.APPLICATION_COMMAND) {
     const commandName = interaction.data.name;
     let result = null;
@@ -49,6 +64,12 @@ export default async function handler(req, res) {
       result = await handleSystemCommands(interaction);
     } else if (commandName === 'なでしこ') {
       result = await handleNadesikoCommand(interaction);
+    } else if (commandName === 'svg作成') {
+      result = await handleSvgCreation(interaction);
+    } else if (commandName === 'Make_is_a_Quate') {
+      result = await handleMiqContextMenu(interaction);
+    } else if (commandName === '自己紹介を保存するよ！') {
+      result = await handleProfileContextMenu(interaction);
     }
 
     const responseData = {};
