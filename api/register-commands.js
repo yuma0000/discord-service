@@ -31,12 +31,19 @@ const commands = [
     .setContexts([0, 1, 2]),
 
   new SlashCommandBuilder()
-    .setName('なでしこ')
-    .setDescription('なでしこ3 プログラムを実行・入力します')
-    .addStringOption(opt => opt.setName('code').setDescription('なでしこコード (空欄の場合は入力パネルが開きます)').setRequired(false))
-    .addBooleanOption(opt => opt.setName('ephemeral').setDescription('自分だけに表示するか？').setRequired(false))
-    .setIntegrationTypes([0, 1])
-    .setContexts([0, 1, 2]),
+  .setName('なでしこ')
+  .setDescription('なでしこ3 プログラムを実行・入力します')
+  .addStringOption(opt =>
+    opt.setName('code')
+       .setDescription('保存済みコードを候補から選択、または直接入力')
+       .setAutocomplete(true)
+       .setRequired(false)
+  )
+  .addBooleanOption(opt =>
+    opt.setName('ephemeral')
+       .setDescription('自分だけに表示するか？')
+       .setRequired(false)
+  ),
 
   new ContextMenuCommandBuilder()
     .setName('自己紹介を保存するよ！')
