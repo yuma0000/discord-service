@@ -31,19 +31,31 @@ const commands = [
     .setContexts([0, 1, 2]),
 
   new SlashCommandBuilder()
-  .setName('なでしこ')
-  .setDescription('なでしこ3 プログラムを実行・入力します')
-  .addStringOption(opt =>
-    opt.setName('code')
-       .setDescription('保存済みコードを候補から選択、または直接入力')
-       .setAutocomplete(true)
-       .setRequired(false)
-  )
-  .addBooleanOption(opt =>
-    opt.setName('ephemeral')
-       .setDescription('自分だけに表示するか？')
-       .setRequired(false)
-  ),
+    .setName('なでしこ')
+    .setDescription('なでしこ3 プログラムの実行・名前付き保存・呼び出しを行います')
+    .addStringOption(opt =>
+      opt.setName('code')
+         .setDescription('実行または保存するなでしこプログラム')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('name')
+         .setDescription('プログラムの名前 (codeとセットで指定すると保存)')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('selects')
+         .setDescription('保存済みプログラムの名前を選択して実行')
+         .setAutocomplete(true) // ★ オートコンプリート有効化
+         .setRequired(false)
+    )
+    .addBooleanOption(opt =>
+      opt.setName('ephemeral')
+         .setDescription('自分だけに表示するか？')
+         .setRequired(false)
+    )
+    .setIntegrationTypes([0, 1])
+    .setContexts([0, 1, 2]),
 
   new ContextMenuCommandBuilder()
     .setName('自己紹介を保存するよ！')
