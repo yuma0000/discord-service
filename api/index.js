@@ -2,7 +2,12 @@ import { verifyKey, InteractionType, InteractionResponseType } from 'discord-int
 import { handleProfileCommands, handleProfileContextMenu } from '../js/commands-profileCommands.js';
 import { handleCollectionCommands } from '../js/commands-collectionCommands.js';
 import { handleSystemCommands } from '../js/commands-systemCommands.js';
-import { handleNadesikoCode, getNadesikoModal } from '../js/commands-runCommand.js';
+import { 
+  handleNadesikoCode, 
+  buildNadesikoLibraryPanel, 
+  getNadesikoSaveModal 
+} from '../js/commands-runCommand.js';
+import { saveNakoScript, getNakoScriptById, searchNakoScripts } from '../js/services-firebase.js';
 import { handleSvgCreation, handleMiqContextMenu } from '../js/commands-svgCommands.js';
 
 export const config = {
@@ -35,7 +40,30 @@ export default async function handler(req, res) {
     return res.status(200).json({ type: InteractionResponseType.PONG });
   }
 
-  // 2. スラッシュコマンド (Type 2)
+  // ★ 2. オートコンプリート処理 (Type 4: APPLICATION_COMMAND_AUTOCOMPLETE)
+  if (interaction.type === InteractionType.APPLICATION_COMMAND_AUTOCOMPLETE) {
+    const focusedOption = (interaction.data.options || []).find(o => o.focused);
+
+    if (focusedOption && focusedOption.name === 'code') {
+      const queryStr = focusedOption.value || '';
+      const scripts = await searchNakoScripts(queryStr);
+
+      // Discordに表示する選択肢候補 (最大25件)
+      const choices = scripts.map(s => ({
+        name: `🌸 ${s.name.slice(0, 30)} | ${s.code.replace(/\n/g, ' ').slice(0, 40)}`,
+        value: s.code // 選択されたらそのコードが直接入力される
+      }));
+
+      return res.status(200).json({
+        type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT, // Type 8
+        data: {
+          choices: choices.slice(0, 25)
+        }
+      });
+    }
+  }
+
+  // 3. スラッシュコマンド (Type 2)
   if (interaction.type === InteractionType.APPLICATION_COMMAND) {
     const commandName = interaction.data.name;
 
@@ -44,6 +72,7 @@ export default async function handler(req, res) {
       const codeOpt = options.find(o => o.name === 'code');
       const isEphemeral = options.find(o => o.name === 'ephemeral')?.value || false;
 
+      // オートコンプリートや直接入力でコードが渡された場合
       if (codeOpt && codeOpt.value) {
         const userId = interaction.member?.user?.id || interaction.user?.id;
         const responseData = await handleNadesikoCode(codeOpt.value, userId);
@@ -53,11 +82,18 @@ export default async function handler(req, res) {
           type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
           data: responseData
         });
-      } else {
-        return res.status(200).json(getNadesikoModal());
+      } 
+      // 空欄の場合はライブラリパネルを表示
+      else {
+        const panelData = await buildNadesikoLibraryPanel();
+        return res.status(200).json({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: panelData
+        });
       }
     }
 
+    // 他のコマンド...
     let result = null;
     if (commandName === '自己紹介') {
       result = await handleProfileCommands(interaction);
@@ -83,24 +119,58 @@ export default async function handler(req, res) {
     });
   }
 
-  // 3. ボタン押下イベント (Type 3)
+  // 4. ドロップダウン & ボタン処理 (Type 3)
   if (interaction.type === InteractionType.MESSAGE_COMPONENT) {
     const customId = interaction.data.custom_id;
+    const userId = interaction.member?.user?.id || interaction.user?.id;
 
-    if (customId === 'nako_reedit_button') {
-      return res.status(200).json(getNadesikoModal());
+    if (customId === 'nako_script_select') {
+      const selectedValue = interaction.data.values[0];
+
+      if (selectedValue === 'action_create_new') {
+        return res.status(200).json(getNadesikoSaveModal());
+      } else if (selectedValue.startsWith('script_')) {
+        const scriptId = selectedValue.replace('script_', '');
+        const scriptData = await getNakoScriptById(scriptId);
+
+        if (!scriptData) {
+          return res.status(200).json({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: { content: '⚠️ スクリプトが見つかりませんでした。', flags: 64 }
+          });
+        }
+
+        const responseData = await handleNadesikoExecution(scriptData.code, userId, scriptData.name);
+        return res.status(200).json({
+          type: InteractionResponseType.UPDATE_MESSAGE, // 7: メッセージ上書き更新
+          data: responseData
+        });
+      }
+    }
+
+    if (customId === 'nako_create_button' || customId === 'nako_save_button') {
+      return res.status(200).json(getNadesikoSaveModal());
+    } else if (customId === 'nako_library_button' || customId === 'nako_library_refresh') {
+      const panelData = await buildNadesikoLibraryPanel();
+      return res.status(200).json({
+        type: InteractionResponseType.UPDATE_MESSAGE, // 7: メッセージ上書き更新
+        data: panelData
+      });
     }
   }
 
-  // 4. モーダル送信イベント (Type 5)
+  // 5. モーダル送信処理 (Type 5)
   if (interaction.type === InteractionType.MODAL_SUBMIT) {
     const customId = interaction.data.custom_id;
 
-    if (customId === 'nako_modal') {
-      const rawCode = interaction.data.components[0].components[0].value;
+    if (customId === 'nako_save_modal') {
+      const components = interaction.data.components;
+      const title = components[0].components[0].value;
+      const code = components[1].components[0].value;
       const userId = interaction.member?.user?.id || interaction.user?.id;
 
-      const responseData = await handleNadesikoCode(rawCode, userId);
+      await saveNakoScript(userId, title, code);
+      const responseData = await handleNadesikoExecution(code, userId, `${title} (保存完了)`);
 
       return res.status(200).json({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
@@ -110,4 +180,4 @@ export default async function handler(req, res) {
   }
 
   return res.status(400).send('Unknown interaction type');
-}
+  }
