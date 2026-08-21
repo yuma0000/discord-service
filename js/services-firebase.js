@@ -93,64 +93,65 @@ export async function handleDiscordCollections(message, documentName, notMess, a
 
 // --- 3. なでしこプログラムの保存・取得・検索関数 ---
 
-// プログラムの保存
-export async function saveNakoScript(userId, name, code) {
+// 名前指定で保存
+export async function saveNakoScriptByName(userId, name, code) {
   const db = getDb();
   if (!db) return null;
-  const docRef = db.collection("nako_scripts").doc();
+  const cleanName = name.trim();
+  const docRef = db.collection("nako_scripts").doc(cleanName);
   const data = {
-    id: docRef.id,
+    id: cleanName,
+    name: cleanName,
+    code: code.trim(),
     userId,
-    name: name.slice(0, 50),
-    code,
     createdAt: new Date().toISOString()
   };
-  await docRef.set(data);
+  await docRef.set(data, { merge: true });
   return data;
 }
 
-// ★ 一覧の取得 (最新20件)
-export async function getNakoScripts(limitCount = 20) {
+// 名前指定で取得
+export async function getNakoScriptByName(name) {
+  const db = getDb();
+  if (!db) return null;
+  try {
+    const cleanName = name.trim();
+    const doc = await db.collection("nako_scripts").doc(cleanName).get();
+    if (doc.exists) return doc.data();
+
+    // 完全一致検索フォールバック
+    const snapshot = await db.collection("nako_scripts")
+      .where("name", "==", cleanName)
+      .limit(1)
+      .get();
+    return snapshot.empty ? null : snapshot.docs[0].data();
+  } catch (e) {
+    console.error("getNakoScriptByName error:", e);
+    return null;
+  }
+}
+
+// オートコンプリート用名前検索
+export async function searchNakoScriptNames(queryStr = '') {
   const db = getDb();
   if (!db) return [];
   try {
     const snapshot = await db.collection("nako_scripts")
       .orderBy("createdAt", "desc")
-      .limit(limitCount)
+      .limit(25)
       .get();
-    return snapshot.docs.map(doc => doc.data());
+    const scripts = snapshot.docs.map(doc => doc.data());
+
+    if (!queryStr || !queryStr.trim()) {
+      return scripts.slice(0, 10);
+    }
+
+    const lowerQuery = queryStr.toLowerCase();
+    return scripts.filter(s =>
+      s.name && s.name.toLowerCase().includes(lowerQuery)
+    ).slice(0, 10);
   } catch (e) {
-    console.error("getNakoScripts error:", e);
+    console.error("searchNakoScriptNames error:", e);
     return [];
   }
-}
-
-// ID指定で1件取得
-export async function getNakoScriptById(id) {
-  const db = getDb();
-  if (!db) return null;
-  try {
-    const doc = await db.collection("nako_scripts").doc(id).get();
-    return doc.exists ? doc.data() : null;
-  } catch (e) {
-    console.error("getNakoScriptById error:", e);
-    return null;
-  }
-}
-
-// --- オートコンプリート用プログラム検索関数 ---
-export async function searchNakoScripts(queryStr = '') {
-  const scripts = await getNakoScripts(25);
-  
-  // キーワード未入力時は最新の10件をそのまま返す
-  if (!queryStr || !queryStr.trim()) {
-    return scripts.slice(0, 10);
-  }
-
-  // キーワード(タイトルまたはコード内容)で部分一致検索
-  const lowerQuery = queryStr.toLowerCase();
-  return scripts.filter(s =>
-    (s.name && s.name.toLowerCase().includes(lowerQuery)) ||
-    (s.code && s.code.toLowerCase().includes(lowerQuery))
-  ).slice(0, 10);
 }
