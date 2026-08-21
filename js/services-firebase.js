@@ -90,3 +90,20 @@ export async function handleDiscordCollections(message, documentName, notMess, a
     return "エラーが発生いたしました。";
   }
 }
+
+// --- オートコンプリート用プログラム検索関数 ---
+export async function searchNakoScripts(queryStr = '') {
+  const scripts = await getNakoScripts(25);
+  
+  // キーワード未入力時は最新の10件をそのまま返す
+  if (!queryStr || !queryStr.trim()) {
+    return scripts.slice(0, 10);
+  }
+
+  // キーワード(タイトルまたはコード内容)で部分一致検索
+  const lowerQuery = queryStr.toLowerCase();
+  return scripts.filter(s =>
+    (s.name && s.name.toLowerCase().includes(lowerQuery)) ||
+    (s.code && s.code.toLowerCase().includes(lowerQuery))
+  ).slice(0, 10);
+}
