@@ -337,33 +337,13 @@ export async function handleNadesikoCommand(interaction) {
 
     return {
       content: saveNoticeMessage || undefined,
-      embeds: [
-        {
-          title: scriptTitle ? `🌸 【${scriptTitle}】実行結果` : '🌸 なでしこ3 実行結果',
-          color: 0xFFB6C1,
-          fields: [
-            { name: '📥 実行コード', value: `\`\`\`text\n${cleanCode.slice(0, 500)}\n\`\`\`` },
-            { name: '📤 実行出力', value: `\`\`\`text\n${truncatedOutput}\n\`\`\`` }
-          ],
-          timestamp: new Date().toISOString()
-        }
-      ]
+      message: truncatedOutput
     };
 
   } catch (err) {
     return {
       content: saveNoticeMessage || undefined,
-      embeds: [
-        {
-          title: '⚠️ なでしこ3 実行エラー',
-          color: 0xFF5555,
-          fields: [
-            { name: '📥 実行コード', value: `\`\`\`text\n${cleanCode.slice(0, 500)}\n\`\`\`` },
-            { name: '❌ エラー内容', value: `\`\`\`text\n${(err.message || String(err)).slice(0, 1000)}\n\`\`\`` }
-          ],
-          timestamp: new Date().toISOString()
-        }
-      ]
+      message: (err.message || String(err)).slice(0, 1000)
     };
   } finally {
     try { nako.logger.removeListener('stdout', stdoutListener); } catch (e) {}
