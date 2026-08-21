@@ -335,7 +335,7 @@ export async function handleNadesikoCommand(interaction) {
     const output = logs.join('\n').trim() || '(表示出力なし)';
     const truncatedOutput = output.length > 1800 ? output.slice(0, 1800) + '\n... (省略されました)' : output;
 
-    if (saveNoticeMessage) {
+    if (saveNoticeMessage !== '') {
       truncatedOutput += "\n\n※" + saveNoticeMessage;
     }
     return truncatedOutput;
