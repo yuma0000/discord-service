@@ -6,6 +6,9 @@ import { handleNadesikoCommand, getNadesikoModal } from '../js/commands-runComma
 import { searchNakoScriptNames } from '../js/services-firebase.js';
 import { handleSvgCreation, handleMiqContextMenu } from '../js/commands-svgCommands.js';
 
+// ★ タイムゾーンを日本時間 (JST / UTF-8) に固定
+process.env.TZ = 'Asia/Tokyo';
+
 export const config = { api: { bodyParser: false } };
 
 async function getRawBody(req) {
