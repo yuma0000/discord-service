@@ -72,8 +72,8 @@ export default async function handler(req, res) {
       const responseData = {};
       if (typeof result === 'string') responseData.content = result;
       else if (typeof result === 'object') Object.assign(responseData, result);
-
-      const ephemeral = options.find(o => o.name === 'ephemeral')?.value;
+      
+      const ephemeral = interaction.data.options.find(o => o.name === 'ephemeral')?.value || false;
       if (ephemeral) {
         responseData.flag = 64;
       }
