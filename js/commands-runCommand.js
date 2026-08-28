@@ -264,16 +264,11 @@ export async function handleNadesikoCommand(interaction) {
   const codeOpt = options.find(o => o.name === 'code')?.value;
   const nameOpt = options.find(o => o.name === 'name')?.value;
   const selectsOpt = options.find(o => o.name === 'selects')?.value;
-  const ephemeral = options.find(o => o.name === 'ephemeral')?.value;
   const userId = interaction.member?.user?.id || interaction.user?.id;
 
   let rawCode = '';
   let scriptTitle = null;
   let saveNoticeMessage = '';
-
-  if (ephemeral) {
-    await interaction.deferReply({ ephemeral: ephemeral });
-  }
   
   // 【パターン 1】 selects:名前 が指定された場合 ➔ 保存済みコードを検索して実行
   if (selectsOpt) {
