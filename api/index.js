@@ -73,6 +73,11 @@ export default async function handler(req, res) {
       if (typeof result === 'string') responseData.content = result;
       else if (typeof result === 'object') Object.assign(responseData, result);
 
+      const ephemeral = options.find(o => o.name === 'ephemeral')?.value;
+      if (ephemeral) {
+        responseData.flag = 64;
+      }
+      
       return res.status(200).json({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
         data: responseData
