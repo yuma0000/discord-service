@@ -75,7 +75,7 @@ export default async function handler(req, res) {
       
       const ephemeral = interaction.data.options.find(o => o.name === 'ephemeral')?.value || false;
       if (ephemeral) {
-        responseData.flag = 64;
+        responseData.flags = 64;
       }
       
       return res.status(200).json({
