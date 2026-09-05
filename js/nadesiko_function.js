@@ -1,9 +1,12 @@
-import vm from 'node:vm';
+import ivm from 'isolated-vm';
+
+const isolate = new ivm.Isolate({ memoryLimit: 128 });
+const context = await isolate.createContext();
 
 function vmJsRun(code) {
-  const context = vm.createContext(Object.create(null));
   try {
-     return vm.runInContext(code, context);
+    const script = await isolate.compileScript(code);
+    return await script.run(context);
   } catch (e) {
     throw new Error(e.message);
   }
