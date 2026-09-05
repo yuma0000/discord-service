@@ -31,7 +31,14 @@ export const OriginalPlugin = {
     type: 'func',
     josi: [['を', 'の']],
     fn: function (code) {
-      throw new Error('シズ=ニグラスはお使いの環境では対応しておりません。');
+      throw new Error('シズはお使いの環境では対応しておりません。');
+    }
+  },
+  'もももも': {
+    type: 'func',
+    josi: [['を', 'の']],
+    fn: function (code) {
+      throw new Error('ももももはお使いの環境では対応しておりません。');
     }
   }
 };
