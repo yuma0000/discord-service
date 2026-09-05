@@ -276,7 +276,10 @@ export async function handleNadesikoCommand(interaction) {
     if (!savedScript) {
       return `⚠️ 名前「**${selectsOpt}**」の保存済みプログラムが見つかりませんでした。`;
     }
-    rawCode = savedScript.code;
+    if (codeOpt) {
+      rawCode += codeOpt + "\n";
+    }
+    rawCode += savedScript.code;
     scriptTitle = savedScript.name;
   }
   // 【パターン 2】 code:コード が指定された場合
