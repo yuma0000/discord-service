@@ -1,16 +1,27 @@
+import vm from 'node:vm';
+
+function vmJsRun(code) {
+  const context = vm.createContext(Object.create(null));
+  try {
+     return vm.runInContext(code, context);
+  } catch (e) {
+    throw new Error(e.message);
+  }
+}
+
 export const OriginalPlugin = {
   'JS実行': {
     type: 'func',
     josi: [['を', 'の']],
     fn: function (code) {
-      throw new Error('JSの実行はダメですよ！');
+      return vmJsRun(code);
     }
   },
   'JS関数実行': {
     type: 'func',
     josi: [['を', 'の']],
     fn: function (code) {
-      throw new Error('JSの実行はダメですよ！');
+      return vmJsRun(code);
     }
   },
   'JSオブジェクト取得': {
