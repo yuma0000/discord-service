@@ -3,7 +3,7 @@ import ivm from 'isolated-vm';
 const isolate = new ivm.Isolate({ memoryLimit: 16 });
 const context = await isolate.createContext();
 
-function vmJsRun(code) {
+async function vmJsRun(code) {
   try {
     const script = await isolate.compileScript(code);
     return await script.run(context);
