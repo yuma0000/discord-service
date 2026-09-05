@@ -27,7 +27,7 @@ export const OriginalPlugin = {
       throw new Error('ゆーゆーはお使いの環境では対応しておりません。');
     }
   },
-  'シズ=ニグラス': {
+  'シズ': {
     type: 'func',
     josi: [['を', 'の']],
     fn: function (code) {
