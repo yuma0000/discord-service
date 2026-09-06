@@ -1,11 +1,21 @@
-import { run } from 'run';
+import { getQuickJS } from "quickjs-emscripten";
+
+const QuickJS = await getQuickJS();
+const vm = QuickJS.newContext();
 
 async function vmJsRun(code) {
   try {
-    return await run({
-      code: code,
-      timeout: 60000
-    });
+    const value = '';
+    const result = vm.evalCode(code);
+    if (result.error) {
+      value = vm.dump(result.error);
+      result.error.dispose();
+    }
+    else {
+      value = vm.dump(result.value);
+      result.value.dispose();
+    }
+    result value;
   } catch (e) {
     throw new Error(e.message);
   }
