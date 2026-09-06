@@ -1,4 +1,4 @@
-import { run } from '@vercel/run';
+import { run } from 'run';
 
 async function vmJsRun(code) {
   try {
