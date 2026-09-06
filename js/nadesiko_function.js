@@ -31,8 +31,7 @@ export const OriginalPlugin = {
   'JS実行': {
     type: 'func',
     josi: [['を', 'の']],
-    async: true,
-    fn: async function (code) {
+    fn: function (code) {
       if (!quickJSInstance) {
         throw new Error("QuickJSの初期化中です。少し待ってから実行してください。");
       }
@@ -56,9 +55,8 @@ export const OriginalPlugin = {
   'JS関数実行': {
     type: 'func',
     josi: [['を', 'の']],
-    async: true,
-    fn: async function (code) {
-      return await vmJsRun(code);
+    fn: function (code) {
+      return vmJsRun(code);
     }
   },
   'JSオブジェクト取得': {
