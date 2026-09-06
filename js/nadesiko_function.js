@@ -1,5 +1,11 @@
 import { getQuickJS } from "quickjs-emscripten";
 
+let quickJSInstance = null;
+
+getQuickJS().then(instance => {
+  quickJSInstance = instance;
+});
+
 async function vmJsRun(code) {
   try {
     const QuickJS = await getQuickJS();
@@ -27,7 +33,24 @@ export const OriginalPlugin = {
     josi: [['を', 'の']],
     async: true,
     fn: async function (code) {
-      return await vmJsRun(code);
+      if (!quickJSInstance) {
+        throw new Error("QuickJSの初期化中です。少し待ってから実行してください。");
+      }
+      
+      const vm = quickJSInstance.newContext();
+      try {
+        const result = vm.evalCode(code);
+        if (result.error) {
+          const err = vm.dump(result.error);
+          result.error.dispose();
+          throw new Error(err.message || String(err));
+        }
+        const val = vm.dump(result.value);
+        result.value.dispose();
+        return val;
+      } finally {
+        vm.dispose();
+      }
     }
   },
   'JS関数実行': {
