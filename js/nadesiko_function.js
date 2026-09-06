@@ -34,7 +34,7 @@ export const OriginalPlugin = {
     type: 'func',
     josi: [['を', 'の']],
     fn: function (code) {      
-      return vmJSRun(code);
+      return vmJsRun(code);
     }
   },
   'JS関数実行': {
