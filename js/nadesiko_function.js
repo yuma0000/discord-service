@@ -5,7 +5,7 @@ const vm = QuickJS.newContext();
 
 async function vmJsRun(code) {
   try {
-    const value = '';
+    let value = '';
     const result = vm.evalCode(code);
     if (result.error) {
       value = vm.dump(result.error);
