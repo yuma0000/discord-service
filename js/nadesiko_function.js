@@ -6,13 +6,13 @@ const vm = QuickJS.newContext();
 async function vmJsRun(code) {
   try {
     let value = '';
-    const result = vm.evalCode(code);
+    const result = await vm.evalCode(code);
     if (result.error) {
-      value = vm.dump(result.error);
+      value = await vm.dump(result.error);
       result.error.dispose();
     }
     else {
-      value = vm.dump(result.value);
+      value = await vm.dump(result.value);
       result.value.dispose();
     }
     return value;
