@@ -6,22 +6,24 @@ getQuickJS().then(instance => {
   quickJSInstance = instance;
 });
 
-async function vmJsRun(code) {
+function vmJsRun(code) {
   try {
-    const QuickJS = await getQuickJS();
-    const vm = QuickJS.newContext();
-    let value = '';
-    const result = vm.evalCode(code);
+    if (!quickJSInstance) {
+      throw new Error("QuickJSの初期化中です。");
+    }
 
+    const vm = quickJSInstance.newContext();
+    const result = vm.evalCode(code);
     if (result.error) {
-      value = vm.dump(result.error);
+      const err = vm.dump(result.error);
       result.error.dispose();
+      throw new Error(err.message || String(err));
     }
     else {
-      value = vm.dump(result.value);
+      const val = vm.dump(result.value);
       result.value.dispose();
+      return val;
     }
-    return value;
   } catch (e) {
     throw new Error(e.message);
   }
@@ -31,25 +33,8 @@ export const OriginalPlugin = {
   'JS実行': {
     type: 'func',
     josi: [['を', 'の']],
-    fn: function (code) {
-      if (!quickJSInstance) {
-        throw new Error("QuickJSの初期化中です。少し待ってから実行してください。");
-      }
-      
-      const vm = quickJSInstance.newContext();
-      try {
-        const result = vm.evalCode(code);
-        if (result.error) {
-          const err = vm.dump(result.error);
-          result.error.dispose();
-          throw new Error(err.message || String(err));
-        }
-        const val = vm.dump(result.value);
-        result.value.dispose();
-        return val;
-      } finally {
-        vm.dispose();
-      }
+    fn: function (code) {      
+      return vmJSRun(code);
     }
   },
   'JS関数実行': {
