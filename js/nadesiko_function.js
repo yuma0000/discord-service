@@ -31,14 +31,14 @@ export const OriginalPlugin = {
     type: 'func',
     josi: [['を', 'の']],
     fn: function (code) {
-      return vmJsRun(code);
+      return await vmJsRun(code);
     }
   },
   'JS関数実行': {
     type: 'func',
     josi: [['を', 'の']],
     fn: function (code) {
-      return vmJsRun(code);
+      return await vmJsRun(code);
     }
   },
   'JSオブジェクト取得': {
