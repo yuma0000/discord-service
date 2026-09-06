@@ -14,11 +14,11 @@ async function vmJsRun(code) {
     
     const result = await promiseResult;
     if (result.error) {
-      value = await vm.dump(result.error);
+      value = vm.dump(result.error);
       result.error.dispose();
     }
     else {
-      value = await vm.dump(result.value);
+      value = vm.dump(result.value);
       result.value.dispose();
     }
     return value;
