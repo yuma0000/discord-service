@@ -1,12 +1,11 @@
-import ivm from 'isolated-vm';
-
-const isolate = new ivm.Isolate({ memoryLimit: 16 });
-const context = await isolate.createContext();
+import { run } from '@vercel/run';
 
 async function vmJsRun(code) {
   try {
-    const script = await isolate.compileScript(code);
-    return await script.run(context);
+    return await run({
+      code: code,
+      timeout: 60000
+    });
   } catch (e) {
     throw new Error(e.message);
   }
