@@ -25,6 +25,7 @@ export const OriginalPlugin = {
   'JS実行': {
     type: 'func',
     josi: [['を', 'の']],
+    async: true,
     fn: async function (code) {
       return await vmJsRun(code);
     }
@@ -32,6 +33,7 @@ export const OriginalPlugin = {
   'JS関数実行': {
     type: 'func',
     josi: [['を', 'の']],
+    async: true,
     fn: async function (code) {
       return await vmJsRun(code);
     }
