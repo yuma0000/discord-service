@@ -15,7 +15,7 @@ async function vmJsRun(code) {
       value = vm.dump(result.value);
       result.value.dispose();
     }
-    result value;
+    return value;
   } catch (e) {
     throw new Error(e.message);
   }
