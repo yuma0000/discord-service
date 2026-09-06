@@ -5,13 +5,8 @@ async function vmJsRun(code) {
     const QuickJS = await getQuickJS();
     const vm = QuickJS.newContext();
     let value = '';
-    const promiseResult = vm.evalCodeAsync(`await (async () => {return ${code};})()`);
+    const result = vm.evalCode(code);
 
-    while (vm.runtime.hasPendingJobs()) {
-      vm.runtime.executePendingJobs();
-    }
-    
-    const result = await promiseResult;
     if (result.error) {
       value = vm.dump(result.error);
       result.error.dispose();
@@ -20,7 +15,7 @@ async function vmJsRun(code) {
       value = vm.dump(result.value);
       result.value.dispose();
     }
-    return value.message;
+    return value;
   } catch (e) {
     throw new Error(e.message);
   }
