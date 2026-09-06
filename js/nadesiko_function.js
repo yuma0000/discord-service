@@ -1,10 +1,9 @@
 import { getQuickJS } from "quickjs-emscripten";
 
-const QuickJS = await getQuickJS();
-const vm = QuickJS.newContext();
-
 async function vmJsRun(code) {
   try {
+    const QuickJS = await getQuickJS();
+    const vm = QuickJS.newContext();
     let value = '';
     const promiseResult = vm.evalCodeAsync(`await (async () => {return ${code};})()`);
 
