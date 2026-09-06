@@ -6,7 +6,7 @@ const vm = QuickJS.newContext();
 async function vmJsRun(code) {
   try {
     let value = '';
-    const promiseResult = vm.evalCodeAsync(code);
+    const promiseResult = vm.evalCodeAsync(`await (async () => {return ${code};})()`);
 
     while (vm.runtime.hasPendingJobs()) {
       vm.runtime.executePendingJobs();
