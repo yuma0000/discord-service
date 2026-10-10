@@ -291,7 +291,7 @@ export async function handleNadesikoCommand(interaction) {
       const cleanName = nameOpt.trim();
       await saveNakoScriptByName(userId, cleanName, rawCode);
       scriptTitle = cleanName;
-      saveNoticeMessage = `**「${cleanName}」** という名前でプログラムを保存しました！\n\n`;
+      return `**「${cleanName}」** という名前でプログラムを保存しました！\n\n`;
     }
   }
   // 【パターン 3】 引数なし ➔ モーダルを開く
