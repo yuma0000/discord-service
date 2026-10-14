@@ -33,6 +33,7 @@ async function deferredWebhook(interaction, result) {
 }
 
 export default async function handler(req, res) {
+  try{
   if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
 
   const signature = req.headers['x-signature-ed25519'];
@@ -122,4 +123,8 @@ export default async function handler(req, res) {
   }
 
   return res.status(400).send('Unknown interaction type');
+  }
+  catch(e) {
+    console.log(e);
+  }
 }
