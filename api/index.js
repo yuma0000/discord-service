@@ -38,7 +38,7 @@ async function deferredWebhook(interaction, result) {
   }
 }
 
-export default async function handler(req, res) {
+export default async function handler(req, res, ctx) {
   try{
   if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
 
@@ -82,7 +82,7 @@ export default async function handler(req, res) {
     const commandName = interaction.data.name;
 
     if (commandName === 'なでしこ') {
-      req.ctx.waitUntil(handleNadesikoCommand(interaction).then(result => {
+      ctx.waitUntil(handleNadesikoCommand(interaction).then(result => {
         // モーダル表示の場合 (Type 9)
         if (typeof result === 'object' && result.type === 9) {
           return res.status(200).json(result);
