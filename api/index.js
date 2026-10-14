@@ -82,7 +82,7 @@ export default async function handler(req, res) {
     const commandName = interaction.data.name;
 
     if (commandName === 'なでしこ') {
-      ctx.waitUntil(handleNadesikoCommand(interaction).then(result => {
+      req.ctx.waitUntil(handleNadesikoCommand(interaction).then(result => {
         // モーダル表示の場合 (Type 9)
         if (typeof result === 'object' && result.type === 9) {
           return res.status(200).json(result);
