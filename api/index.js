@@ -19,6 +19,19 @@ async function getRawBody(req) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
+async function deferredWebhook(interaction, result) {
+  const responseData = {};
+  if (typeof result === 'string') responseData.content = result;
+  else if (typeof result === 'object') Object.assign(responseData, result);
+
+  const webhookUrl = `https://discord.com/api/v10/webhooks/${process.env.CLIENT_ID}/${interaction.token}/messages/@original`;
+  await fetch(webhookUrl, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(responseData)
+  });
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
 
@@ -62,24 +75,22 @@ export default async function handler(req, res) {
     const commandName = interaction.data.name;
 
     if (commandName === 'なでしこ') {
-      const result = await handleNadesikoCommand(interaction);
-
-      // モーダル表示の場合 (Type 9)
-      if (typeof result === 'object' && result.type === 9) {
-        return res.status(200).json(result);
-      }
-
-      const responseData = {};
-      if (typeof result === 'string') responseData.content = result;
-      else if (typeof result === 'object') Object.assign(responseData, result);
+      handleNadesikoCommand(interaction).catch(result => {
+        // モーダル表示の場合 (Type 9)
+        if (typeof result === 'object' && result.type === 9) {
+          return res.status(200).json(result);
+        }
+        await deferredWebhook(interaction, result);
+      });
       
+      const responseData = {};
       const ephemeral = interaction.data.options.find(o => o.name === 'ephemeral')?.value || false;
       if (ephemeral) {
         responseData.flags = 64;
       }
       
       return res.status(200).json({
-        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
         data: responseData
       });
     }
