@@ -82,14 +82,14 @@ export default async function handler(req, res) {
     const commandName = interaction.data.name;
 
     if (commandName === 'なでしこ') {
-      handleNadesikoCommand(interaction).then(result => {
+      ctx.waitUntil(handleNadesikoCommand(interaction).then(result => {
         // モーダル表示の場合 (Type 9)
         if (typeof result === 'object' && result.type === 9) {
           return res.status(200).json(result);
         }
         console.log("nadesiko all complete");
-        deferredWebhook(interaction, result);
-      });
+        await deferredWebhook(interaction, result);
+      }));
       
       const responseData = {};
       const ephemeral = interaction.data.options.find(o => o.name === 'ephemeral')?.value || false;
