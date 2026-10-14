@@ -25,6 +25,7 @@ async function deferredWebhook(interaction, result) {
     if (typeof result === 'string') responseData.content = result;
     else if (typeof result === 'object') Object.assign(responseData, result);
 
+    console.log("webhook all complete");
     const webhookUrl = `https://discord.com/api/v10/webhooks/${process.env.CLIENT_ID}/${interaction.token}/messages/@original`;
     await fetch(webhookUrl, {
       method: 'PATCH',
