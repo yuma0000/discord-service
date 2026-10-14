@@ -38,7 +38,7 @@ async function deferredWebhook(interaction, result) {
   }
 }
 
-export default async function handler(req, res, ctx) {
+export default async function handler(req, res) {
   try{
   if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
 
@@ -82,14 +82,14 @@ export default async function handler(req, res, ctx) {
     const commandName = interaction.data.name;
 
     if (commandName === 'なでしこ') {
-      ctx.waitUntil(handleNadesikoCommand(interaction).then(result => {
+      handleNadesikoCommand(interaction).then(result => {
         // モーダル表示の場合 (Type 9)
         if (typeof result === 'object' && result.type === 9) {
           return res.status(200).json(result);
         }
         console.log("nadesiko all complete");
         deferredWebhook(interaction, result);
-      }));
+      });
       
       const responseData = {};
       const ephemeral = interaction.data.options.find(o => o.name === 'ephemeral')?.value || false;
@@ -101,6 +101,7 @@ export default async function handler(req, res, ctx) {
         type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
         data: responseData
       });
+      setTimeout(() => {}, 3000);
     }
 
     // 他のコマンド...
