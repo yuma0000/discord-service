@@ -20,16 +20,21 @@ async function getRawBody(req) {
 }
 
 async function deferredWebhook(interaction, result) {
-  const responseData = {};
-  if (typeof result === 'string') responseData.content = result;
-  else if (typeof result === 'object') Object.assign(responseData, result);
+  try{
+    const responseData = {};
+    if (typeof result === 'string') responseData.content = result;
+    else if (typeof result === 'object') Object.assign(responseData, result);
 
-  const webhookUrl = `https://discord.com/api/v10/webhooks/${process.env.CLIENT_ID}/${interaction.token}/messages/@original`;
-  await fetch(webhookUrl, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(responseData)
-  });
+    const webhookUrl = `https://discord.com/api/v10/webhooks/${process.env.CLIENT_ID}/${interaction.token}/messages/@original`;
+    await fetch(webhookUrl, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(responseData)
+    });
+  }
+  catch(e) {
+    console.log(e);
+  }
 }
 
 export default async function handler(req, res) {
@@ -81,7 +86,7 @@ export default async function handler(req, res) {
         if (typeof result === 'object' && result.type === 9) {
           return res.status(200).json(result);
         }
-        await deferredWebhook(interaction, result);
+        deferredWebhook(interaction, result);
       });
       
       const responseData = {};
