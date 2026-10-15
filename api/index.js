@@ -26,7 +26,7 @@ async function deferredWebhook(interaction, result) {
     else if (typeof result === 'object') Object.assign(responseData, result);
 
     const webhookUrl = `https://discord.com/api/v10/webhooks/${process.env.CLIENT_ID}/${interaction.token}/messages/@original`;
-    await fetch(webhookUrl, {
+    fetch(webhookUrl, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(responseData)
@@ -100,7 +100,6 @@ export default async function handler(req, res) {
         type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
         data: responseData
       });
-      setTimeout(() => {}, 3000);
     }
 
     // 他のコマンド...
