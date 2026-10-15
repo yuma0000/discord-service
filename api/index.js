@@ -80,6 +80,15 @@ export default async function handler(req, res) {
   if (interaction.type === InteractionType.APPLICATION_COMMAND) {
     const commandName = interaction.data.name;
 
+    awaitUntil(async () => {
+    const result = await handleNadesikoCommand(interaction);
+    // モーダル表示の場合 (Type 9)
+    //if (typeof result === 'object' && result.type === 9) {
+      //return res.status(200).json(result);
+    //}
+    await deferredWebhook(interaction, result);
+    });
+    
     if (commandName === 'なでしこ') {    
       const responseData = {};
       const ephemeral = interaction.data.options.find(o => o.name === 'ephemeral')?.value || false;
@@ -87,18 +96,10 @@ export default async function handler(req, res) {
         responseData.flags = 64;
       }
       
-      const response = res.status(200).json({
+      return res.status(200).json({
         type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
         data: responseData
       });
-
-      const result = await handleNadesikoCommand(interaction);
-      // モーダル表示の場合 (Type 9)
-      //if (typeof result === 'object' && result.type === 9) {
-        //return res.status(200).json(result);
-      //}
-      await deferredWebhook(interaction, result);
-      return response;
     }
 
     // 他のコマンド...
