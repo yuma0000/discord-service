@@ -26,12 +26,12 @@ async function deferredWebhook(interaction, result) {
     else if (typeof result === 'object') Object.assign(responseData, result);
 
     const webhookUrl = `https://discord.com/api/v10/webhooks/${process.env.CLIENT_ID}/${interaction.token}/messages/@original`;
-    fetch(webhookUrl, {
+    const whr = await fetch(webhookUrl, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(responseData)
     });
-    console.log("webhook complete");
+    console.log(whr);
   }
   catch(e) {
     console.log(e);
