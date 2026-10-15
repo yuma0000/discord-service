@@ -26,12 +26,11 @@ async function deferredWebhook(interaction, result) {
     else if (typeof result === 'object') Object.assign(responseData, result);
 
     const webhookUrl = `https://discord.com/api/v10/webhooks/${process.env.CLIENT_ID}/${interaction.token}/messages/@original`;
-    const whr = await fetch(webhookUrl, {
+    await fetch(webhookUrl, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(responseData)
     });
-    console.log(whr);
   }
   catch(e) {
     console.log(e);
@@ -81,25 +80,25 @@ export default async function handler(req, res) {
   if (interaction.type === InteractionType.APPLICATION_COMMAND) {
     const commandName = interaction.data.name;
 
-    if (commandName === 'なでしこ') {
-      handleNadesikoCommand(interaction).then(result => {
-        // モーダル表示の場合 (Type 9)
-        if (typeof result === 'object' && result.type === 9) {
-          return res.status(200).json(result);
-        }
-        deferredWebhook(interaction, result);
-      });
-      
+    if (commandName === 'なでしこ') {    
       const responseData = {};
       const ephemeral = interaction.data.options.find(o => o.name === 'ephemeral')?.value || false;
       if (ephemeral) {
         responseData.flags = 64;
       }
       
-      return res.status(200).json({
+      const response = res.status(200).json({
         type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
         data: responseData
       });
+
+      const result = await handleNadesikoCommand(interaction);
+      // モーダル表示の場合 (Type 9)
+      //if (typeof result === 'object' && result.type === 9) {
+        //return res.status(200).json(result);
+      //}
+      await deferredWebhook(interaction, result);
+      return response;
     }
 
     // 他のコマンド...
