@@ -79,25 +79,23 @@ export default async function handler(req, res) {
   // 3. スラッシュコマンド (Type 2)
   if (interaction.type === InteractionType.APPLICATION_COMMAND) {
     const commandName = interaction.data.name;
-
-    awaitUntil(async () => {
-    const result = await handleNadesikoCommand(interaction);
-    // モーダル表示の場合 (Type 9)
-    //if (typeof result === 'object' && result.type === 9) {
-      //return res.status(200).json(result);
-    //}
-    await deferredWebhook(interaction, result);
-    });
-    
-    if (commandName === 'なでしこ') {    
+   
+    if (commandName === 'なでしこ') {
+      const result = await handleNadesikoCommand(interaction);
+      // モーダル表示の場合 (Type 9)
+      //if (typeof result === 'object' && result.type === 9) {
+        //return res.status(200).json(result);
+      //}
+      //await deferredWebhook(interaction, result);
+      
       const responseData = {};
       const ephemeral = interaction.data.options.find(o => o.name === 'ephemeral')?.value || false;
       if (ephemeral) {
         responseData.flags = 64;
       }
-      
+      responseData.content = result;
       return res.status(200).json({
-        type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE, //InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
         data: responseData
       });
     }
