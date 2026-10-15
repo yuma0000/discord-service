@@ -7,6 +7,7 @@
     "discord-interactions": "^3.4.0",
     "discord.js": "14.27.0",
     "firebase-admin": "^12.1.0",
-    "quickjs-emscripten": "0.32.0"
+    "quickjs-emscripten": "0.32.0",
+    "@vercel/functions": "^1.x.x"
   }
 }
