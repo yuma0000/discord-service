@@ -57,6 +57,72 @@ const commands = [
     .setIntegrationTypes([0, 1])
     .setContexts([0, 1, 2]),
 
+  new SlashCommandBuilder()
+    .setName('自己紹介-埋め込み')
+    .setDescription('入力した自己紹介を埋め込みで表示する。')
+    .addStringOption(opt => 
+      opt.setName('名前')
+         .setDescription('名前を入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('趣味')
+         .setDescription('趣味を入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('住所')
+         .setDescription('本当の住所は入力しないでね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('年齢')
+         .setDescription('年齢を入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('性別')
+         .setDescription('性別を入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('物欲')
+         .setDescription('物欲を入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('好物')
+         .setDescription('好物を入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('気分')
+         .setDescription('気分を入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('スマホ')
+         .setDescription('スマホを入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('パソコン')
+         .setDescription('パソコンを入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('動物')
+         .setDescription('動物を入力してね！')
+         .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('一言')
+         .setDescription('一言を入力してね！')
+         .setRequired(false)
+    )
+    .setIntegrationTypes([0, 1])
+    .setContexts([0, 1, 2]),
+  
   new ContextMenuCommandBuilder()
     .setName('自己紹介を保存するよ！')
     .setType(ApplicationCommandType.Message)
