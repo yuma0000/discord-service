@@ -1,5 +1,5 @@
 import { verifyKey, InteractionType, InteractionResponseType } from 'discord-interactions';
-import { handleProfileCommands, handleProfileContextMenu } from '../js/commands-profileCommands.js';
+import { handleProfileCommands, handleProfileContextMenu, handleProfileEmbed } from '../js/commands-profileCommands.js';
 import { handleCollectionCommands } from '../js/commands-collectionCommands.js';
 import { handleSystemCommands } from '../js/commands-systemCommands.js';
 import { handleNadesikoCommand, getNadesikoModal } from '../js/commands-runCommand.js';
@@ -118,6 +118,8 @@ export default async function handler(req, res) {
       result = await handleMiqContextMenu(interaction);
     } else if (commandName === '自己紹介を保存するよ！') {
       result = await handleProfileContextMenu(interaction);
+    } else if ( commandName === '自己紹介-埋め込み')　{
+      result = await handleProfileEmbed(interaction);
     }
 
     const responseData = {};
