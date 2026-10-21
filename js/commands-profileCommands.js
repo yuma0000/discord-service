@@ -25,3 +25,19 @@ export async function handleProfileContextMenu(interaction) {
   await saveProfile(userId, text);
   return `${targetMessage.author.username}の自己紹介を保存したよ！\n[元のメッセージへ](https://discord.com/channels/${interaction.guild_id}/${interaction.channel_id}/${targetMessage.id})`;
 }
+
+export async function handleProfileEmbed(interaction) {
+  const options = interaction.data.options || [];
+  const name = options.find(o => o.name === '名前').value;
+  const shumi = options.find(o => o.name === '趣味').value;
+  const jusho = options.find(o => o.name === '住所').value;
+  const age = options.find(o => o.name === '年齢').value;
+  const seibetsu = options.find(o => o.name === '性別').value;
+  const butsuyoku = options.find(o => o.name === '物欲').value;
+  const koubutsu = options.find(o => o.name === '好物').value;
+  const kibun = options.find(o => o.name === '気分').value;
+  const sumaho = options.find(o => o.name === 'スマホ').value;
+  const pasokon = options.find(o => o.name === 'パソコン').value;
+  const animal = options.find(o => o.name === '動物').value;
+  const hitokoto = options.find(o => o.name === '一言').value;
+}
