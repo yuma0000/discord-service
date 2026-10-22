@@ -28,18 +28,22 @@ export async function handleProfileContextMenu(interaction) {
 }
 
 export async function handleProfileEmbed(interaction) {
-  const options = interaction.data.options || [];
-  const nameOpt = '名前';
-  const fieldsOpt = ['趣味', '住所', '年齢', '性別', '物欲', '好物', '気分', 'スマホ', 'パソコン', '動物', '一言'];
+  try{
+    const options = interaction.data.options || [];
+    const nameOpt = '名前';
+    const fieldsOpt = ['趣味', '住所', '年齢', '性別', '物欲', '好物', '気分', 'スマホ', 'パソコン', '動物', '一言'];
 
-  const embed = new EmbedBuilder();
-  let value = '';
-  if(value = options.getString(nameOpt)) embed.setTitle(value);
-  let fields-value = [];
-  for(let i = 0; i < fieldsOpt.length; i++) {
-    value = options.getString(fieldsOpt[i]);
-    fields-value.push({name: fieldsOpt[i], value: value, inline: false});
+    const embed = new EmbedBuilder();
+    let value = '';
+    if(value = options.getString(nameOpt)) embed.setTitle(value);
+    let fields-value = [];
+    for(let i = 0; i < fieldsOpt.length; i++) {
+      value = options.getString(fieldsOpt[i]);
+      fields-value.push({name: fieldsOpt[i], value: value, inline: false});
+    }
+    embed.addFields(fields-value);
+    return {embeds: [embed]};
+  } catch(e) {
+    console.log(e);
   }
-  embed.addFields(fields-value);
-  return {embeds: [embed]};
 }
