@@ -30,16 +30,17 @@ export async function handleProfileContextMenu(interaction) {
 export async function handleProfileEmbed(interaction) {
   try{
     const options = interaction.data.options || [];
-    const nameOpt = '名前';
-    const fieldsOpt = ['趣味', '住所', '年齢', '性別', '物欲', '好物', '気分', 'スマホ', 'パソコン', '動物', '一言'];
-
     const embed = new EmbedBuilder();
+    let name = '';
     let value = '';
-    if(value = options.getString(nameOpt)) embed.setTitle(value);
     let fields = [];
-    for(let i = 0; i < fieldsOpt.length; i++) {
-      value = options.getString(fieldsOpt[i]);
-      fields.push({name: fieldsOpt[i], value: value, inline: false});
+    for(let i = 0; i < options.length; i++) {
+      name = options[i].name;
+      value = options[i].value;
+      if(name === '名前') {
+        embed.setTitle(value);
+      }
+      fields.push({name: name, value: value, inline: false});
     }
     embed.addFields(fields);
     return {embeds: [embed]};
