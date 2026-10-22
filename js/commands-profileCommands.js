@@ -42,4 +42,5 @@ export async function handleProfileEmbed(interaction) {
   }
   fields-value += ']';
   embed.addFields(fields-value);
+  return embed;
 }
