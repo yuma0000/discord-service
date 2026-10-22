@@ -40,7 +40,9 @@ export async function handleProfileEmbed(interaction) {
       if(name === '名前') {
         embed.setTitle(value);
       }
-      fields.push({name: name, value: value, inline: false});
+      else {
+        fields.push({name: name, value: value, inline: false});
+      }
     }
     embed.addFields(fields);
     return {embeds: [embed]};
