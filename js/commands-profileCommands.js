@@ -36,12 +36,12 @@ export async function handleProfileEmbed(interaction) {
     const embed = new EmbedBuilder();
     let value = '';
     if(value = options.getString(nameOpt)) embed.setTitle(value);
-    let fields-value = [];
+    let fields = [];
     for(let i = 0; i < fieldsOpt.length; i++) {
       value = options.getString(fieldsOpt[i]);
-      fields-value.push({name: fieldsOpt[i], value: value, inline: false});
+      fields.push({name: fieldsOpt[i], value: value, inline: false});
     }
-    embed.addFields(fields-value);
+    embed.addFields(fields);
     return {embeds: [embed]};
   } catch(e) {
     console.log(e);
