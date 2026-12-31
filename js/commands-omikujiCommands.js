@@ -26,10 +26,7 @@ export async function handleOmikujiCommands(interaction) {
     data = await buildOmikujiPanel();
   }
 
-  return res.status(200).json({
-    type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-    data,
-  });
+  return data;
 }
 
 // omikuji_data.json を読み込み、番号 => データ の Map でキャッシュ
