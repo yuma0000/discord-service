@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { getDb } from './services-firebase.js';
+import { getOmikujiState, drawOmikujiTx, getUserOmikujiHistory } from './services-firebase.js';
 
 process.env.TZ = 'Asia/Tokyo';
 
@@ -71,23 +71,10 @@ function getUserInfo(interaction) {
 
 // /omikuji panel の表示（説明 + モーダルを開くボタン）
 export async function buildOmikujiPanel() {
-  const db = getDb();
-  if (!db) {
-    return { content: '⚠️ データベースが未設定です。', flags: 64 };
-  }
 
-  const stateDoc = await db.collection('omikuji_state').doc('global').get();
-  if (!stateDoc.exists || !stateDoc.data().currentSession) {
-    return {
-      embeds: [{
-        title: '🎋 元三大師百籖和解 おみくじ',
-        description: 'まだおみくじ箱が用意されていません。\n管理画面サイトからリセット（作成）してください。',
-        color: 0xFFA500,
-      }],
-    };
-  }
-
-  const state = stateDoc.data();
+  const state = await getOmikujiState();
+  if (state.status === 'NO_DB') return { content: '⚠️ データベースが未設定です。', flags: 64 };
+  if (state.status === 'NOT_INITIALIZED') { /* 未初期化Embedを返す */ }
   const session = state.currentSession;
 
   const boxSnap = await db.collection('omikuji_sessions')
@@ -164,7 +151,7 @@ export function getOmikujiModal() {
 }
 
 // おみくじを引く処理（トランザクションで重複防止）
-export async function drawOmikujiFromBox(interaction, rawBoxNumber) {
+export async function drawOmikujiFromBox(interaction, rawBoxNumber) { 
   const boxNumber = parseInt(rawBoxNumber, 10);
   if (isNaN(boxNumber) || boxNumber < 1 || boxNumber > 10) {
     return {
@@ -173,108 +160,10 @@ export async function drawOmikujiFromBox(interaction, rawBoxNumber) {
     };
   }
 
-  const db = getDb();
-  if (!db) {
-    return { content: '⚠️ データベースが未設定です。', flags: 64 };
-  }
-
   const { id: userId, name: userName } = getUserInfo(interaction);
 
-  // ユーザーブロック確認
-  const userDoc = await db.collection('omikuji_users').doc(userId).get();
-  if (userDoc.exists && userDoc.data().isBlocked === true) {
-    return {
-      content: '⚠️ 現在あなたはおみくじを引けないように制限されています。',
-      flags: 64,
-    };
-  }
-
   try {
-    const txResult = await db.runTransaction(async (t) => {
-      const stateRef = db.collection('omikuji_state').doc('global');
-      const stateDoc = await t.get(stateRef);
-
-      if (!stateDoc.exists || !stateDoc.data().currentSession) {
-        return { status: 'NOT_INITIALIZED' };
-      }
-
-      const state = stateDoc.data();
-      const session = state.currentSession;
-
-      const boxRef = db.collection('omikuji_sessions')
-        .doc(`session_${session}`)
-        .collection('boxes')
-        .doc(String(boxNumber));
-      const boxDoc = await t.get(boxRef);
-
-      if (!boxDoc.exists) {
-        return { status: 'BOX_NOT_FOUND', session };
-      }
-
-      const boxData = boxDoc.data();
-      const pool = Array.isArray(boxData.pool) ? [...boxData.pool] : [];
-
-      if (pool.length === 0) {
-        return { status: 'BOX_EMPTY', session, boxNumber };
-      }
-
-      // 先頭から1枚引く（リセット時にランダム格納済み）
-      const slip = pool.shift(); // { number, fortune }
-      const newBoxDrawnCount = (boxData.drawnCount || 0) + 1;
-      const newBoxRemaining = pool.length;
-      const newTotalDrawn = (state.totalDrawn || 0) + 1;
-      const newTotalRemaining = Math.max(0, (state.totalRemaining ?? 1000) - 1);
-
-      // 該当セッション内でこのユーザーが何回目かを取得（複合インデックス不要のクエリ）
-      const userHistQuery = db.collection('omikuji_history')
-        .where('userId', '==', userId)
-        .where('session', '==', session);
-      const userHistSnap = await t.get(userHistQuery);
-      const userDrawOrder = userHistSnap.size + 1;
-
-      const now = new Date().toISOString();
-      const historyRef = db.collection('omikuji_history').doc();
-
-      // 履歴保存
-      t.set(historyRef, {
-        number: slip.number,
-        fortune: slip.fortune,
-        timestamp: now,
-        session,
-        boxNumber,
-        userId,
-        userName,
-        boxDrawOrder: newBoxDrawnCount,
-        userDrawOrder,
-        boxRemaining: newBoxRemaining,
-        totalRemaining: newTotalRemaining,
-        isBlockedAtDraw: false,
-      });
-
-      // 箱と全体状態の更新
-      t.update(boxRef, {
-        pool,
-        drawnCount: newBoxDrawnCount,
-      });
-
-      t.update(stateRef, {
-        totalDrawn: newTotalDrawn,
-        totalRemaining: newTotalRemaining,
-      });
-
-      return {
-        status: 'SUCCESS',
-        session,
-        boxNumber,
-        number: slip.number,
-        fortune: slip.fortune,
-        boxDrawOrder: newBoxDrawnCount,
-        userDrawOrder,
-        boxRemaining: newBoxRemaining,
-        totalRemaining: newTotalRemaining,
-        timestamp: now,
-      };
-    });
+    const txResult = await drawOmikujiTx(userId, userName, boxNumber);
 
     if (txResult.status === 'NOT_INITIALIZED') {
       return {
@@ -358,27 +247,9 @@ function buildResultEmbed(data, tx, userId) {
 
 // /omikuji status [session]（ユーザーの簡略結果表示）
 export async function handleOmikujiStatus(interaction, sessionInput = null) {
-  const db = getDb();
-  if (!db) {
-    return { content: '⚠️ データベースが未設定です。', flags: 64 };
-  }
-
-  const { id: userId, name: userName } = getUserInfo(interaction);
-
+  const { status, session, records } = await getUserOmikujiHistory(userId, sessionInput);
+  
   let targetSession = sessionInput ? parseInt(sessionInput, 10) : null;
-  if (!targetSession) {
-    const stateDoc = await db.collection('omikuji_state').doc('global').get();
-    targetSession = stateDoc.exists ? stateDoc.data().currentSession : 1;
-  }
-
-  const snap = await db.collection('omikuji_history')
-    .where('userId', '==', userId)
-    .where('session', '==', targetSession)
-    .get();
-
-  const records = snap.docs
-    .map((d) => d.data())
-    .sort((a, b) => (a.userDrawOrder || 0) - (b.userDrawOrder || 0));
 
   const userUrl = `${SITE_URL}/omikuji/user/${userId}/${targetSession}`;
 
