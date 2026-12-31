@@ -122,7 +122,22 @@ export default async function handler(req, res) {
     } else if ( commandName === '自己紹介-埋め込み')　{
       result = await handleProfileEmbed(interaction);
     } else if (commandName === 'omikuji') {
-      result = await handleOmikujiCommands(interaction);
+      const result = await handleOmikujiCommands(interaction);
+
+      // モーダル (type: 9) など、すでに { type, data } の形で返ってきた場合
+      if (result && typeof result === 'object' && typeof result.type === 'number') {
+        return res.status(200).json(result);
+      }
+
+      // 文字列や { content / embeds / components / flags } で返ってきた場合
+      const responseData = {};
+      if (typeof result === 'string') responseData.content = result;
+      else if (typeof result === 'object' && result !== null) Object.assign(responseData, result);
+
+      return res.status(200).json({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: responseData,
+      });
     }
     
     const responseData = {};
