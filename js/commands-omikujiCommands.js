@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { getOmikujiState, drawOmikujiTx, getUserOmikujiHistory } from './services-firebase.js';
+import { getOmikujiState } from './services-firebase.js';
 
 process.env.TZ = 'Asia/Tokyo';
 
@@ -71,46 +71,68 @@ function getUserInfo(interaction) {
 
 // /omikuji panel の表示（説明 + モーダルを開くボタン）
 export async function buildOmikujiPanel() {
-
   const state = await getOmikujiState();
-  if (state.status === 'NO_DB') return { content: '⚠️ データベースが未設定です。', flags: 64 };
-  if (state.status === 'NOT_INITIALIZED') { /* 未初期化Embedを返す */ }
-  const session = state.currentSession;
 
-  const boxSnap = await db.collection('omikuji_sessions')
-    .doc(`session_${session}`)
-    .collection('boxes')
-    .get();
+  // DB未設定
+  if (state.status === 'NO_DB') {
+    return {
+      content: '⚠️ データベースが未設定です。',
+      flags: 64,
+    };
+  }
 
-  const boxes = boxSnap.docs
-    .map((d) => ({
-      boxNumber: Number(d.id),
-      remaining: (d.data().pool || []).length,
-    }))
-    .sort((a, b) => a.boxNumber - b.boxNumber);
+  // くじ箱がまだ作成されていない（サイトから初回リセット前）
+  if (state.status === 'NOT_INITIALIZED') {
+    return {
+      embeds: [{
+        title: '🎋 元三大師百籖和解 おみくじ',
+        description: [
+          'まだおみくじ箱が作成されていません。',
+          '管理者サイト（`/omikuji/admin`）からリセットして新しい回を開始してください。',
+        ].join('\n'),
+        color: 0xFFA500,
+        footer: { text: '出典：元三大師百籖和解（文化十年再刻）' },
+        timestamp: new Date().toISOString(),
+      }],
+    };
+  }
 
-  const totalRemaining = boxes.reduce((sum, b) => sum + b.remaining, 0);
-  const boxLines = boxes.length
-    ? boxes.map((b) => `箱${b.boxNumber}: \`${b.remaining}/100\``).join('　')
-    : 'なし';
+  const { currentSession: session, totalRemaining, boxes } = state;
+  const isAllEmpty = totalRemaining === 0;
+
+  // 各箱の残り表示（1〜5 / 6〜10 で改行して見やすく整形）
+  const formatBox = (b) => `箱${b.boxNumber}: \`${b.remaining}/100\``;
+  const row1 = boxes.slice(0, 5).map(formatBox).join('　');
+  const row2 = boxes.slice(5, 10).map(formatBox).join('　');
+  const boxLines = [row1, row2].filter(Boolean).join('\n') || 'なし';
+
+  const fields = [];
+  // SITE_URL 未設定時に Discord の URL バリデーションエラー(50035)になるのを防止
+  if (SITE_URL) {
+    fields.push({
+      name: '🔗 関連リンク',
+      value: `[📖 百籖リスト（1〜100番）](${SITE_URL}/omikuji/list)`,
+      inline: false,
+    });
+  }
 
   return {
     embeds: [{
-      title: `🎋 元三大師百籖和解（第${session}回目）`,
+      title: `🎋 元三大師百籖和解 第${session}回目`,
       description: [
-        '1〜10番の箱があり、各箱に100枚（合計1000枚）のおみくじが入っています。',
-        '引くごとに1枚ずつ減っていき、0枚になるとその箱は引けなくなります。',
+        isAllEmpty
+          ? '⚠️ **すべての箱が空（0枚）になりました。** 管理者サイトからリセットしてください。'
+          : [
+              '1〜10番の箱があり、各箱に100枚（合計1000枚）のおみくじが入っています。',
+              '引くごとに1枚ずつ減っていき、0枚になるとその箱は引けなくなります。',
+              '下のボタンを押して箱番号を入力すると、**別メッセージ**で結果が届きます。',
+            ].join('\n'),
         '',
         `**全体残り枚数**: \`${totalRemaining} / 1000 枚\``,
         `**各箱の残り**\n${boxLines}`,
       ].join('\n'),
-      color: 0x2ECC71,
-      fields: [
-        {
-          name: '🔗 関連リンク',
-          value: `[📖 百籖リスト（1〜100番）](${SITE_URL}/omikuji/list)`,
-        },
-      ],
+      color: isAllEmpty ? 0x808080 : 0x2ECC71,
+      fields,
       footer: { text: '出典：元三大師百籖和解（文化十年再刻）' },
       timestamp: new Date().toISOString(),
     }],
@@ -119,8 +141,9 @@ export async function buildOmikujiPanel() {
       components: [{
         type: 2,
         custom_id: 'omikuji_open_modal',
-        label: '🎋 箱を選んでくじを引く',
-        style: 1,
+        label: isAllEmpty ? 'くじ箱は空です' : '🎋 箱を選んでくじを引く',
+        style: isAllEmpty ? 2 : 1,
+        disabled: isAllEmpty,
       }],
     }],
   };
