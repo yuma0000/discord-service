@@ -122,6 +122,42 @@ const commands = [
     )
     .setIntegrationTypes([0, 1])
     .setContexts([0, 1, 2]),
+
+  new SlashCommandBuilder()
+    .setName('omikuji')
+    .setDescription('元三大師百籖和解 おみくじ')
+    .addSubcommand((sub) =>
+      sub
+        .setName('panel')
+        .setDescription('おみくじの説明と引くボタン（モーダル）を表示します')
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('draw')
+        .setDescription('箱の番号（1〜10）を指定しておみくじを引きます')
+        .addIntegerOption((opt) =>
+          opt
+            .setName('box')
+            .setDescription('箱の番号（1〜10）')
+            .setMinValue(1)
+            .setMaxValue(10)
+            .setRequired(true)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('status')
+        .setDescription('自分が引いたおみくじの結果を表示します')
+        .addIntegerOption((opt) =>
+          opt
+            .setName('session')
+            .setDescription('第何回目の結果を見るか（省略時は最新回）')
+            .setMinValue(1)
+            .setRequired(false)
+        )
+    )
+    .setIntegrationTypes([0, 1])
+    .setContexts([0, 1, 2]),
   
   new ContextMenuCommandBuilder()
     .setName('自己紹介を保存するよ！')
