@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>おみくじ管理画面</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
+  <div class="max-w-3xl mx-auto space-y-6">
+    <h1 class="text-2xl font-bold">🔧 おみくじ管理者パネル</h1>
+
+    <!-- パスワード入力画面 -->
+    <div id="login-box" class="hidden p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+      <p class="text-sm text-slate-300">管理者パスワードを入力してください。</p>
+      <div class="flex gap-2">
+        <input id="pass-input" type="password" placeholder="パスワード" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        <button onclick="login()" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold">認証</button>
+      </div>
+      <p id="login-error" class="text-xs text-red-400"></p>
+    </div>
+
+    <!-- 管理本体 -->
+    <div id="admin-box" class="hidden space-y-6">
+      <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-lg">📦 全体のくじ状態</h2>
+          <button onclick="fetchStatus()" class="px-3 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700">更新</button>
+        </div>
+        <div id="status-summary" class="text-sm text-slate-300"></div>
+        <div id="boxes-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+        <h2 class="font-bold text-lg">♻️ くじリセット（新規セッション作成）</h2>
+        <p class="text-xs text-slate-400">10箱 × 100枚（合計1000枚）を新しく作成します。過去の履歴は保存されたまま残ります。</p>
+        <button onclick="resetOmikuji()" class="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 font-semibold text-sm">新しい回を開始（1000枚生成）</button>
+        <p id="reset-msg" class="text-xs text-emerald-400"></p>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+        <h2 class="font-bold text-lg">🚫 ユーザーのくじ制限</h2>
+        <div class="flex flex-wrap gap-2">
+          <input id="block-user-id" type="text" placeholder="Discord ユーザーID" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <button onclick="setBlock(true)" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-sm font-semibold">ブロック</button>
+          <button onclick="setBlock(false)" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">解除</button>
+        </div>
+        <p id="block-msg" class="text-xs text-slate-300"></p>
+        <div id="blocked-list" class="text-xs text-slate-400 pt-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    let currentPass = params.get('pass') || '';
+
+    async function fetchStatus() {
+      const res = await fetch(`/api/omikuji/admin/status?pass=${encodeURIComponent(currentPass)}`);
+      if (res.status === 401) {
+        document.getElementById('login-box').classList.remove('hidden');
+        document.getElementById('admin-box').classList.add('hidden');
+        if (currentPass) document.getElementById('login-error').textContent = 'パスワードが一致しません。';
+        return;
+      }
+
+      const data = await res.json();
+      document.getElementById('login-box').classList.add('hidden');
+      document.getElementById('admin-box').classList.remove('hidden');
+
+      document.getElementById('status-summary').innerHTML =
+        `第 <b>${data.currentSession}</b> 回目 / 残り <b>${data.totalRemaining}</b> / 1000 枚（累計引数: ${data.totalDrawn}）<br>` +
+        `<span class="text-xs text-slate-400">最終リセット: ${data.lastResetAt || '未実行'}</span>`;
+
+      document.getElementById('boxes-grid').innerHTML = (data.boxes || []).map((b) =>
+        `<div class="p-2 rounded-lg bg-slate-950 border border-slate-800 text-center text-xs">
+          <div class="font-bold">箱 ${b.boxNumber}</div>
+          <div class="text-emerald-400">${b.remaining} / 100</div>
+        </div>`
+      ).join('');
+
+      document.getElementById('blocked-list').innerHTML = data.blockedUsers.length
+        ? 'ブロック中: ' + data.blockedUsers.map((u) => `<code>${u.userId}</code>`).join(', ')
+        : 'ブロック中のユーザーはいません。';
+    }
+
+    function login() {
+      currentPass = document.getElementById('pass-input').value;
+      fetchStatus();
+    }
+
+    async function resetOmikuji() {
+      if (!confirm('新しい回を開始し、10箱×100枚（1000枚）を作成しますか？')) return;
+      const res = await fetch(`/api/omikuji/admin/reset?pass=${encodeURIComponent(currentPass)}`, { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('reset-msg').textContent = data.message || data.error;
+      fetchStatus();
+    }
+
+    async function setBlock(isBlocked) {
+      const userId = document.getElementById('block-user-id').value.trim();
+      if (!userId) return;
+      const res = await fetch(`/api/omikuji/admin/block?pass=${encodeURIComponent(currentPass)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, isBlocked }),
+      });
+      const data = await res.json();
+      document.getElementById('block-msg').textContent = data.message || data.error;
+      fetchStatus();
+    }
+
+    fetchStatus();
+  </script>
+</body>
+  </html>
