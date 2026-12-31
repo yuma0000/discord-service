@@ -230,7 +230,7 @@ function buildResultEmbed(data, tx, userId) {
   const refLinks = data['参考リンク'] || {};
   const kaucimUrl = refLinks['kaucim.ai（現代語訳・項目解説）'] || 'https://www.kaucim.ai/';
   const listUrl = `${SITE_URL}/omikuji/list?num=${data['番号']}`;
-  const userResultUrl = `${SITE_URL}/omikuji/user/${userId}/${tx.session}`;
+  const userResultUrl = `${SITE_URL}/omikuji/user.html?userId=${userId}&session=${tx.session}`;
 
   return {
     content: `🎋 <@${userId}> さんが **箱 ${tx.boxNumber}** からおみくじを引きました！`,
