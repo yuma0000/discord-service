@@ -135,9 +135,24 @@ export default async function handler(req, res) {
     });
   }
 
+  //(type 3)
   if (interaction.type === InteractionType.MESSAGE_COMPONENT) {
     if (interaction.data.custom_id === 'omikuji_open_modal') {
       return res.status(200).json(getOmikujiModal());
+    }
+  }
+
+  //(type 5)
+  if (interaction.type === InteractionType.MODAL_SUBMIT) {
+    if (interaction.data.custom_id === 'omikuji_draw_modal') {
+      const boxInput = interaction.data.components?.[0]?.components?.[0]?.value;
+      const data = await drawOmikujiFromBox(interaction, boxInput);
+
+      // 元のパネルはそのまま残し、別メッセージとして結果を返信
+      return res.status(200).json({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data,
+      });
     }
   }
 
