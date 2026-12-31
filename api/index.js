@@ -5,6 +5,7 @@ import { handleSystemCommands } from '../js/commands-systemCommands.js';
 import { handleNadesikoCommand, getNadesikoModal } from '../js/commands-runCommand.js';
 import { searchNakoScriptNames } from '../js/services-firebase.js';
 import { handleSvgCreation, handleMiqContextMenu } from '../js/commands-svgCommands.js';
+import { buildOmikujiPanel, getOmikujiModal, drawOmikujiFromBox, handleOmikujiStatus } from '../js/commands-omikujiCommands.js';
 import { waitUntil } from '@vercel/functions';
 
 // ★ タイムゾーンを日本時間 (JST / UTF-8) に固定
@@ -120,8 +121,11 @@ export default async function handler(req, res) {
       result = await handleProfileContextMenu(interaction);
     } else if ( commandName === '自己紹介-埋め込み')　{
       result = await handleProfileEmbed(interaction);
+    } else if ( commandName === 'omikuji') {
+      result = await buildOmikujiPanel(interaction);
     }
 
+    
     const responseData = {};
     if (typeof result === 'string') responseData.content = result;
     else if (typeof result === 'object') Object.assign(responseData, result);
