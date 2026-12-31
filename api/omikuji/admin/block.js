@@ -1,4 +1,4 @@
-import { setOmikujiUserBlocked } from '../../../services-firebase.js';
+import { setOmikujiUserBlocked } from '../../../js/services-firebase.js';
 
 function checkPass(req) {
   const pass = req.query.pass || req.headers['x-admin-password'] || req.body?.pass;
