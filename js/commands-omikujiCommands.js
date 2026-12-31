@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { getOmikujiState } from './services-firebase.js';
+import { getOmikujiState, drawOmikujiTx, getUserOmikujiHistory } from './services-firebase.js';
 
 process.env.TZ = 'Asia/Tokyo';
 
