@@ -8,6 +8,30 @@ const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
 
 let cachedOmikujiMap = null;
 
+function handleOmikujiCommands(interaction) {
+  const sub = interaction.data.options?.[0];
+  const subName = sub?.name;
+  const subOpts = sub?.options || [];
+
+  let data;
+  if (subName === 'panel') {
+    data = await buildOmikujiPanel();
+  } else if (subName === 'draw') {
+    const boxNum = subOpts.find((o) => o.name === 'box')?.value;
+    data = await drawOmikujiFromBox(interaction, boxNum);
+  } else if (subName === 'status') {
+    const sessionNum = subOpts.find((o) => o.name === 'session')?.value ?? null;
+    data = await handleOmikujiStatus(interaction, sessionNum);
+  } else {
+    data = await buildOmikujiPanel();
+  }
+
+  return res.status(200).json({
+    type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+    data,
+  });
+}
+
 // omikuji_data.json を読み込み、番号 => データ の Map でキャッシュ
 function getOmikujiData(number) {
   if (!cachedOmikujiMap) {
