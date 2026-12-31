@@ -260,15 +260,34 @@ function buildResultEmbed(data, tx, userId) {
 
 // /omikuji status [session]（ユーザーの簡略結果表示）
 export async function handleOmikujiStatus(interaction, sessionInput = null) {
-  const { status, session, records } = await getUserOmikujiHistory(userId, sessionInput);
-  
-  let targetSession = sessionInput ? parseInt(sessionInput, 10) : null;
+  const user = interaction.member?.user || interaction.user || {};
+  const userId = user.id || '';
+  const userName = user.global_name || user.username || 'ユーザー';
 
-  const userUrl = `${SITE_URL}/omikuji/user/${userId}/${targetSession}`;
-
-  if (records.length === 0) {
+  if (!userId) {
     return {
-      content: `第${targetSession}回目では、まだおみくじを引いていません。\n[サイトで確認する](${userUrl})`,
+      content: '⚠️ ユーザー情報を取得できませんでした。',
+      flags: 64,
+    };
+  }
+
+  const { status, session, records } = await getUserOmikujiHistory(userId, sessionInput);
+
+  if (status === 'NO_DB') {
+    return { content: '⚠️ データベースが未設定です。', flags: 64 };
+  }
+  if (status === 'INVALID_SESSION') {
+    return { content: '⚠️ 回数は1以上の数字で指定してください。', flags: 64 };
+  }
+
+  const siteUrl = (process.env.SITE_URL || '').replace(/\/$/, '');
+  const userUrl = siteUrl ? `${siteUrl}/omikuji/user/${userId}/${session}` : '';
+
+  if (!records || records.length === 0) {
+    return {
+      content: userUrl
+        ? `第${session}回目では、まだおみくじを引いていません。\n[サイトで確認する](${userUrl})`
+        : `第${session}回目では、まだおみくじを引いていません。`,
       flags: 64,
     };
   }
@@ -280,15 +299,24 @@ export async function handleOmikujiStatus(interaction, sessionInput = null) {
 
   const moreNote = records.length > 20 ? `\n…他 ${records.length - 20} 件` : '';
 
+  const fields = [
+    { name: '合計', value: `${records.length} 回`, inline: true },
+  ];
+
+  if (userUrl) {
+    fields.push({
+      name: '🌐 サイトで詳しく見る',
+      value: `[第${session}回目の結果一覧](${userUrl})`,
+      inline: false,
+    });
+  }
+
   return {
     embeds: [{
-      title: `📋 ${userName} さんの結果（第${targetSession}回目）`,
+      title: `📋 ${userName} さんの結果（第${session}回目）`,
       description: `${summary}${moreNote}`,
       color: 0x5865F2,
-      fields: [
-        { name: '合計', value: `${records.length} 回`, inline: true },
-        { name: '🌐 サイトで詳しく見る', value: `[第${targetSession}回目の結果一覧](${userUrl})`, inline: false },
-      ],
+      fields,
       timestamp: new Date().toISOString(),
     }],
     flags: 64,
