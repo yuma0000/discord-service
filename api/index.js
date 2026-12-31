@@ -121,10 +121,9 @@ export default async function handler(req, res) {
       result = await handleProfileContextMenu(interaction);
     } else if ( commandName === '自己紹介-埋め込み')　{
       result = await handleProfileEmbed(interaction);
-    } else if ( commandName === 'omikuji') {
-      result = await buildOmikujiPanel(interaction);
+    } else if (commandName === 'omikuji') {
+      result = await handleOmikujiCommands(interaction);
     }
-
     
     const responseData = {};
     if (typeof result === 'string') responseData.content = result;
