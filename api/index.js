@@ -127,6 +127,7 @@ export default async function handler(req, res) {
         await deferredWebhook(interaction, result);
       })());
 
+      const responseData = {};
       return res.status(200).json({
         type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
         data: responseData
