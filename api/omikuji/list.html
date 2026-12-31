@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>元三大師百籖和解 リスト</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold">🎋 元三大師百籖和解 リスト</h1>
+        <p class="text-xs text-slate-400 mt-1">文化十年（1813年）再刻本ベース・全100番</p>
+      </div>
+      <a href="/omikuji/list" class="text-sm text-indigo-400 hover:underline">一覧トップへ</a>
+    </div>
+
+    <!-- パラメーター指定時の詳細カード -->
+    <div id="detail-area"></div>
+
+    <!-- 番号一覧グリッド -->
+    <div>
+      <h2 class="text-sm font-semibold text-slate-400 mb-3">番号を選択</h2>
+      <div id="grid-area" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const num = params.get('num') || params.get('number') || params.get('n');
+
+    async function load() {
+      const apiUrl = num ? `/api/omikuji/list?num=${encodeURIComponent(num)}` : '/api/omikuji/list';
+      const res = await fetch(apiUrl);
+      const data = await res.json();
+
+      if (!res.ok) {
+        document.getElementById('detail-area').innerHTML =
+          `<div class="p-4 rounded-xl bg-red-900/40 border border-red-700 text-red-200">${data.error || '取得失敗'}</div>`;
+        return;
+      }
+
+      // 単一番号の詳細表示
+      if (data.selected) {
+        const s = data.selected;
+        const itemEntries = Object.entries(s['項目'] || {})
+          .map(([k, v]) => `<div class="bg-slate-900 p-3 rounded-lg border border-slate-800"><div class="text-xs text-indigo-400 font-bold mb-1">${k}</div><div class="text-sm">${v}</div></div>`)
+          .join('');
+        const refEntries = Object.entries(s['参考リンク'] || {})
+          .map(([k, v]) => `<a href="${v}" target="_blank" rel="noopener" class="text-sky-400 hover:underline text-sm">${k}</a>`)
+          .join(' / ');
+
+        document.getElementById('detail-area').innerHTML = `
+          <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-700 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="text-xl font-bold">第${s['番号']}番 <span class="ml-2 px-2.5 py-0.5 text-sm rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">${s['運勢']}</span></h2>
+              <span class="text-xs text-slate-400">底本運勢</span>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-serif text-lg tracking-wider">${s['漢詩']}</div>
+            <p class="text-slate-200 leading-relaxed">${s['現代語訳']}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${itemEntries}</div>
+            <div class="pt-3 border-t border-slate-800 text-xs text-slate-400 space-y-1">
+              <div>出典: ${s['出典']}</div>
+              <div class="flex flex-wrap gap-3 pt-1">
+                ${refEntries}
+                <a href="${s['底本リンク']}" target="_blank" rel="noopener" class="text-emerald-400 hover:underline text-sm">京都大学 底本リンク</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 1〜100番グリッド
+      const grid = document.getElementById('grid-area');
+      grid.innerHTML = (data.items || []).map((item) => {
+        const active = data.selected && data.selected['番号'] === item['番号'];
+        return `<a href="/omikuji/list?num=${item['番号']}" class="p-2 rounded-lg text-center border text-xs transition ${
+          active
+            ? 'bg-indigo-600 border-indigo-400 text-white font-bold'
+            : 'bg-slate-900 border-slate-800 hover:border-indigo-500 text-slate-200'
+        }">
+          <div>${item['番号']}</div>
+          <div class="text-[10px] opacity-75">${item['運勢']}</div>
+        </a>`;
+      }).join('');
+    }
+
+    load();
+  </script>
+</body>
+</html>
