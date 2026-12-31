@@ -1,4 +1,4 @@
-import { getOmikujiAdminStatus } from '../../../services-firebase.js';
+import { getOmikujiAdminStatus } from '../../../js/services-firebase.js';
 
 function checkPass(req) {
   const pass = req.query.pass || req.headers['x-admin-password'];
