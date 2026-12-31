@@ -1,4 +1,4 @@
-import { resetOmikujiSession } from '../../../services-firebase.js';
+import { resetOmikujiSession } from '../../../js/services-firebase.js';
 
 process.env.TZ = 'Asia/Tokyo';
 
