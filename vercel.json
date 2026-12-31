@@ -1,0 +1,13 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/omikuji/user/:userId/:session",
+      "destination": "/omikuji/user.html?userId=:userId&session=:session"
+    },
+    {
+      "source": "/omikuji/user/:userId",
+      "destination": "/omikuji/user.html?userId=:userId"
+    }
+  ]
+}
