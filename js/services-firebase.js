@@ -16,6 +16,22 @@ function getDb() {
     let credJson = typeof raw === 'string' ? JSON.parse(raw) : raw;
     if (typeof credJson === 'string') credJson = JSON.parse(credJson);
 
+    if (credJson.private_key) {
+      credJson.private_key = credJson.private_key
+        .replace(/\\n/g, '\n')
+        .replace(/\r\n/g, '\n');
+     }
+
+    // 切り分け用ログ（秘密鍵の中身は出さない）
+    console.log('Firebase auth check:', {
+      project_id: credJson.project_id,
+      client_email: credJson.client_email,
+      private_key_id: credJson.private_key_id,
+      hasBegin: credJson.private_key?.includes('BEGIN PRIVATE KEY'),
+      hasEnd: credJson.private_key?.includes('END PRIVATE KEY'),
+      newlineCount: (credJson.private_key?.match(/\n/g) || []).length,
+    });
+    
     if (credJson && credJson.project_id) {
       if (credJson.private_key) {
         credJson.private_key = credJson.private_key.replace(/\\n/g, '\n');
