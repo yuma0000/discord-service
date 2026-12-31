@@ -122,7 +122,7 @@ export default async function handler(req, res) {
     } else if ( commandName === '自己紹介-埋め込み')　{
       result = await handleProfileEmbed(interaction);
     } else if (commandName === 'omikuji') {      
-      waitUntil((await () => {
+      waitUntil((async () => {
         const result = await handleOmikujiCommands(interaction);
         await deferredWebhook(interaction, result);
       })());
