@@ -8,7 +8,7 @@ const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
 
 let cachedOmikujiMap = null;
 
-function handleOmikujiCommands(interaction) {
+export function handleOmikujiCommands(interaction) {
   const sub = interaction.data.options?.[0];
   const subName = sub?.name;
   const subOpts = sub?.options || [];
