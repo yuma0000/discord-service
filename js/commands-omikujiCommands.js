@@ -245,14 +245,8 @@ function buildResultEmbed(data, tx, userId) {
       ].join('\n'),
       fields: [
         ...itemFields,
-        { name: '👤 引いた人', value: `<@${userId}>`, inline: true },
         { name: '🔢 あなたの回数', value: `第${tx.session}回中 **${tx.userDrawOrder}回目**`, inline: true },
         { name: '📦 引いた箱の回数', value: `箱${tx.boxNumber}（${tx.boxDrawOrder}枚目 / 残り${tx.boxRemaining}枚）\n全体残り: ${tx.totalRemaining}/1000枚`, inline: true },
-        {
-          name: '🔗 出典・百籖リスト',
-          value: `[📖 百籖リスト 第${data['番号']}番](${listUrl})｜[🏛️ 京都大学 底本](${data['底本リンク']})｜[🔍 kaucim.ai](${kaucimUrl})`,
-          inline: false,
-        },
         {
           name: '🌐 専用サイト（今回の結果）',
           value: `[第${tx.session}回目のあなたの結果を見る](${userResultUrl})`,
@@ -260,7 +254,6 @@ function buildResultEmbed(data, tx, userId) {
         },
       ],
       footer: { text: `出典：${data['出典']}` },
-      timestamp: tx.timestamp,
     }],
   };
 }
