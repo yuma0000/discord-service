@@ -1,4 +1,4 @@
-import { getUserOmikujiHistory } from '../../services-firebase.js';
+import { getUserOmikujiHistory } from '../../js/services-firebase.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
