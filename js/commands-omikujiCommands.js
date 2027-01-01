@@ -24,7 +24,7 @@ export async function handleOmikujiCommands(interaction) {
     data = await handleOmikujiStatus(interaction, sessionNum);
   } else if (subName === 'hiku') {
     const boxNum = subOpts.find((o) => o.name === 'box')?.value ?? null;
-    data = await respondDeferred(res, interaction, () => handleOmikujiHiku(interaction, boxNum));
+    data = await handleOmikujiHiku(interaction, boxNum);
   } else {
     data = await buildOmikujiPanel();
   }
