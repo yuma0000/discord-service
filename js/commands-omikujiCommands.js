@@ -69,6 +69,34 @@ function getUserInfo(interaction) {
   };
 }
 
+// 空でない箱からランダムに1箱選んで引く
+async function drawFromRandomAvailableBox(userId, userName) {
+  const state = await getOmikujiState();
+  if (state.status === 'NO_DB') {
+    return { status: 'NO_DB' };
+  }
+  if (state.status === 'NOT_INITIALIZED') {
+    return { status: 'NOT_INITIALIZED' };
+  }
+
+  const remainingBoxes = (state.boxes || []).filter((b) => b.remaining > 0);
+  if (remainingBoxes.length === 0) {
+    return { status: 'ALL_EMPTY', session: state.currentSession };
+  }
+
+  const candidates = [...remainingBoxes];
+  while (candidates.length > 0) {
+    const idx = Math.floor(Math.random() * candidates.length);
+    const [picked] = candidates.splice(idx, 1);
+    const tx = await drawOmikujiTx(userId, userName, picked.boxNumber);
+    if (tx.status !== 'BOX_EMPTY') {
+      return tx;
+    }
+  }
+
+  return { status: 'ALL_EMPTY', session: state.currentSession };
+}
+
 // /omikuji panel の表示（説明 + モーダルを開くボタン）
 export async function buildOmikujiPanel() {
   const state = await getOmikujiState();
@@ -174,7 +202,7 @@ export function getOmikujiModal() {
 }
 
 // おみくじを引く処理（トランザクションで重複防止）
-export async function drawOmikujiFromBox(interaction, rawBoxNumber) { 
+export async function drawOmikujiFromBox(interaction, rawBoxNumber) {
   const boxNumber = parseInt(rawBoxNumber, 10);
   if (isNaN(boxNumber) || boxNumber < 1 || boxNumber > 10) {
     return {
@@ -188,23 +216,8 @@ export async function drawOmikujiFromBox(interaction, rawBoxNumber) {
   try {
     const txResult = await drawOmikujiTx(userId, userName, boxNumber);
 
-    if (txResult.status === 'NOT_INITIALIZED') {
-      return {
-        content: '⚠️ くじ箱がまだ作成されていません。管理画面サイトからリセットしてください。',
-        flags: 64,
-      };
-    }
-    if (txResult.status === 'BOX_NOT_FOUND') {
-      return {
-        content: `⚠️ 第${txResult.session}回目の箱 ${boxNumber} が見つかりませんでした。`,
-        flags: 64,
-      };
-    }
-    if (txResult.status === 'BOX_EMPTY') {
-      return {
-        content: `⚠️ 第${txResult.session}回目の **箱 ${txResult.boxNumber}** はもう空（0枚）です。別の箱を選ぶか、サイトからリセットしてください。`,
-        flags: 64,
-      };
+    if (txResult.status !== 'SUCCESS') {
+      return formatDrawError(txResult, boxNumber);
     }
 
     const slipDetail = getOmikujiData(txResult.number);
@@ -230,10 +243,20 @@ function buildResultEmbed(data, tx, userId) {
     inline: true,
   }));
 
-  const refLinks = data['参考リンク'] || {};
-  const kaucimUrl = refLinks['kaucim.ai（現代語訳・項目解説）'] || 'https://www.kaucim.ai/';
-  const listUrl = `${SITE_URL}/omikuji/list?num=${data['番号']}`;
-  const userResultUrl = `${SITE_URL}/omikuji/user.html?userId=${userId}&session=${tx.session}`;
+  const fields = [
+    ...itemFields,
+    { name: '🔢 あなたの回数', value: `第${tx.session}回中 **${tx.userDrawOrder}回目**`, inline: true },
+    { name: '📦 引いた箱の回数', value: `箱${tx.boxNumber}（${tx.boxDrawOrder}枚目 / 残り${tx.boxRemaining}枚）\n全体残り: ${tx.totalRemaining}/1000枚`, inline: true },
+  ];
+
+  if (SITE_URL) {
+    const userResultUrl = `${SITE_URL}/omikuji/user.html?userId=${userId}&session=${tx.session}`;
+    fields.push({
+      name: '🌐 専用サイト（今回の結果）',
+      value: `[第${tx.session}回目のあなたの結果を見る](${userResultUrl})`,
+      inline: false,
+    });
+  }
 
   return {
     content: `🎋 <@${userId}> さんが **箱 ${tx.boxNumber}** からおみくじを引きました！`,
@@ -246,16 +269,7 @@ function buildResultEmbed(data, tx, userId) {
         '',
         data['現代語訳'],
       ].join('\n'),
-      fields: [
-        ...itemFields,
-        { name: '🔢 あなたの回数', value: `第${tx.session}回中 **${tx.userDrawOrder}回目**`, inline: true },
-        { name: '📦 引いた箱の回数', value: `箱${tx.boxNumber}（${tx.boxDrawOrder}枚目 / 残り${tx.boxRemaining}枚）\n全体残り: ${tx.totalRemaining}/1000枚`, inline: true },
-        {
-          name: '🌐 専用サイト（今回の結果）',
-          value: `[第${tx.session}回目のあなたの結果を見る](${userResultUrl})`,
-          inline: false,
-        },
-      ],
+      fields,
       footer: { text: `出典：${data['出典']}` },
     }],
   };
@@ -390,19 +404,27 @@ export async function handleOmikujiHiku(interaction, rawBoxNumber = null) {
   }
 
   const hasBox = rawBoxNumber !== null && rawBoxNumber !== undefined && String(rawBoxNumber).trim() !== '';
+  let boxNumber = null;
+
+  if (hasBox) {
+    boxNumber = parseInt(rawBoxNumber, 10);
+    if (isNaN(boxNumber) || boxNumber < 1 || boxNumber > 10) {
+      return { content: '⚠️ 箱の番号は **1〜10** の数字で指定してください。', flags: 64 };
+    }
+  }
 
   let tx;
   try {
     tx = hasBox
-      ? await drawOmikujiTx(userId, userName, rawBoxNumber)
-      : await drawOmikujiRandomBox(userId, userName);
+      ? await drawOmikujiTx(userId, userName, boxNumber)
+      : await drawFromRandomAvailableBox(userId, userName);
   } catch (err) {
     console.error('handleOmikujiHiku error:', err);
     return { content: `⚠️ おみくじの取得中にエラーが発生しました: ${err.message}`, flags: 64 };
   }
 
   if (tx.status !== 'SUCCESS') {
-    const errPayload = formatDrawError(tx, rawBoxNumber);
+    const errPayload = formatDrawError(tx, boxNumber);
     // 1箱だけ空の場合はそのまま別の箱を引けるようにボタンも添付
     if (tx.status === 'BOX_EMPTY') {
       errPayload.components = buildQuickButtons({ totalRemaining: 1 });
