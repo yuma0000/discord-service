@@ -5,7 +5,7 @@ import { handleSystemCommands } from '../js/commands-systemCommands.js';
 import { handleNadesikoCommand, getNadesikoModal } from '../js/commands-runCommand.js';
 import { searchNakoScriptNames } from '../js/services-firebase.js';
 import { handleSvgCreation, handleMiqContextMenu } from '../js/commands-svgCommands.js';
-import { handleOmikujiCommands, buildOmikujiPanel, getOmikujiModal, drawOmikujiFromBox, handleOmikujiStatus } from '../js/commands-omikujiCommands.js';
+import { handleOmikujiCommands, buildOmikujiPanel, getOmikujiModal, drawOmikujiFromBox, handleOmikujiStatus, handleOmikujiHiku } from '../js/commands-omikujiCommands.js';
 import { waitUntil } from '@vercel/functions';
 
 // ★ タイムゾーンを日本時間 (JST / UTF-8) に固定
@@ -146,8 +146,16 @@ export default async function handler(req, res) {
 
   //(type 3)
   if (interaction.type === InteractionType.MESSAGE_COMPONENT) {
-    if (interaction.data.custom_id === 'omikuji_open_modal') {
+    const cid = interaction.data.custom_id;
+    if (cid === 'omikuji_open_modal') {
       return res.status(200).json(getOmikujiModal());
+    }
+    if (cid === 'omikuji_quick_random') {
+      return respondDeferred(res, interaction, () => handleOmikujiHiku(interaction, null));
+    }
+    const boxMatch = cid.match(/^omikuji_quick_box_(\d+)$/);
+    if (boxMatch) {
+      return respondDeferred(res, interaction, () => handleOmikujiHiku(interaction, Number(boxMatch[1])));
     }
   }
 
