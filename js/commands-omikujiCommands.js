@@ -326,34 +326,6 @@ export async function handleOmikujiStatus(interaction, sessionInput = null) {
   };
 }
 
-const FORTUNE_ORDER = ['大吉', '中吉', '小吉', '吉', '末吉', '凶', '大凶'];
-
-// 残りがある箱からランダムに1枚引く（競合で空になっていた場合は別の箱へ自動リトライ）
-async function drawOmikujiRandomBox(userId, userName) {
-  const state = await getOmikujiState();
-  if (state.status === 'NO_DB' || state.status === 'NOT_INITIALIZED') {
-    return state;
-  }
-
-  const available = (state.boxes || []).filter((b) => b.remaining > 0);
-  if (available.length === 0) {
-    return { status: 'ALL_EMPTY', session: state.currentSession };
-  }
-
-  // 空でない箱をランダム順に並び替え
-  for (let i = available.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [available[i], available[j]] = [available[j], available[i]];
-  }
-
-  for (const box of available) {
-    const result = await drawOmikujiTx(userId, userName, box.boxNumber);
-    if (result.status !== 'BOX_EMPTY') return result;
-  }
-
-  return { status: 'ALL_EMPTY', session: state.currentSession };
-}
-
 // 共通：クイックボタン行（1行最大5個まで）
 function buildQuickButtons({ boxNumber = null, boxRemaining = 0, totalRemaining = 1, detailUrl = '', historyUrl = '' } = {}) {
   const buttons = [];
@@ -362,7 +334,7 @@ function buildQuickButtons({ boxNumber = null, boxRemaining = 0, totalRemaining 
     buttons.push({
       type: 2,
       custom_id: `omikuji_quick_box_${boxNumber}`,
-      label: `🎋 箱${boxNumber}をもう一度`,
+      label: `箱${boxNumber}`,
       style: 1,
       disabled: boxRemaining <= 0,
     });
@@ -370,16 +342,8 @@ function buildQuickButtons({ boxNumber = null, boxRemaining = 0, totalRemaining 
 
   buttons.push({
     type: 2,
-    custom_id: 'omikuji_quick_random',
-    label: '🎲 ランダムで引く',
-    style: 3,
-    disabled: totalRemaining <= 0,
-  });
-
-  buttons.push({
-    type: 2,
     custom_id: 'omikuji_open_modal',
-    label: '🔢 箱を選ぶ',
+    label: '箱を選ぶ',
     style: 2,
     disabled: totalRemaining <= 0,
   });
