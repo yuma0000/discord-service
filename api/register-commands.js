@@ -159,31 +159,13 @@ const commands = [
     .addSubcommand((sub) =>
       sub
         .setName('hiku')
-        .setDescription('簡易版でおみくじを引きます（ボタンで連続引き可能）')
+        .setDescription('おみくじを引きます（ボタンで連続引き可能）')
         .addIntegerOption((opt) =>
           opt
             .setName('box')
-            .setDescription('箱の番号（1〜10、省略時は空き箱からランダム）')
+            .setDescription('箱の番号 (1〜10)')
             .setMinValue(1)
             .setMaxValue(10)
-            .setRequired(false)
-        )
-    )
-    .addSubcommand((sub) =>
-      sub
-        .setName('unsei')
-        .setDescription('自分の運勢を簡易表示します')
-        .addIntegerOption((opt) =>
-          opt
-            .setName('session')
-            .setDescription('第何回目の結果を見るか（省略時は最新回）')
-            .setMinValue(1)
-            .setRequired(false)
-        )
-        .addBooleanOption((opt) =>
-          opt
-            .setName('ephemeral')
-            .setDescription('自分だけに表示するか（初期値: true）')
             .setRequired(false)
         )
     )
