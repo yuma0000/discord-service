@@ -322,3 +322,143 @@ export async function handleOmikujiStatus(interaction, sessionInput = null) {
     flags: 64,
   };
 }
+
+const FORTUNE_ORDER = ['大吉', '中吉', '小吉', '吉', '末吉', '凶', '大凶'];
+
+// 残りがある箱からランダムに1枚引く（競合で空になっていた場合は別の箱へ自動リトライ）
+async function drawOmikujiRandomBox(userId, userName) {
+  const state = await getOmikujiState();
+  if (state.status === 'NO_DB' || state.status === 'NOT_INITIALIZED') {
+    return state;
+  }
+
+  const available = (state.boxes || []).filter((b) => b.remaining > 0);
+  if (available.length === 0) {
+    return { status: 'ALL_EMPTY', session: state.currentSession };
+  }
+
+  // 空でない箱をランダム順に並び替え
+  for (let i = available.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [available[i], available[j]] = [available[j], available[i]];
+  }
+
+  for (const box of available) {
+    const result = await drawOmikujiTx(userId, userName, box.boxNumber);
+    if (result.status !== 'BOX_EMPTY') return result;
+  }
+
+  return { status: 'ALL_EMPTY', session: state.currentSession };
+}
+
+// 共通：クイックボタン行（1行最大5個まで）
+function buildQuickButtons({ boxNumber = null, boxRemaining = 0, totalRemaining = 1, detailUrl = '', historyUrl = '' } = {}) {
+  const buttons = [];
+
+  if (boxNumber !== null) {
+    buttons.push({
+      type: 2,
+      custom_id: `omikuji_quick_box_${boxNumber}`,
+      label: `🎋 箱${boxNumber}をもう一度`,
+      style: 1,
+      disabled: boxRemaining <= 0,
+    });
+  }
+
+  buttons.push({
+    type: 2,
+    custom_id: 'omikuji_quick_random',
+    label: '🎲 ランダムで引く',
+    style: 3,
+    disabled: totalRemaining <= 0,
+  });
+
+  buttons.push({
+    type: 2,
+    custom_id: 'omikuji_open_modal',
+    label: '🔢 箱を選ぶ',
+    style: 2,
+    disabled: totalRemaining <= 0,
+  });
+
+  if (detailUrl) {
+    buttons.push({ type: 2, style: 5, label: '📖 詳細', url: detailUrl });
+  } else if (historyUrl) {
+    buttons.push({ type: 2, style: 5, label: '📜 履歴サイト', url: historyUrl });
+  }
+
+  return [{ type: 1, components: buttons.slice(0, 5) }];
+}
+
+// 共通：txResult エラーをメッセージに変換
+function formatDrawError(tx, boxNumber) {
+  switch (tx.status) {
+    case 'NO_DB':
+      return { content: '⚠️ データベースが未設定です。', flags: 64 };
+    case 'INVALID_BOX':
+      return { content: '⚠️ 箱の番号は **1〜10** の数字で指定してください。', flags: 64 };
+    case 'USER_BLOCKED':
+      return { content: '⚠️ 現在あなたはおみくじを引けないように制限されています。', flags: 64 };
+    case 'NOT_INITIALIZED':
+      return { content: '⚠️ くじ箱がまだ作成されていません。管理画面サイトからリセットしてください。', flags: 64 };
+    case 'BOX_NOT_FOUND':
+      return { content: `⚠️ 第${tx.session}回目の箱 ${boxNumber} が見つかりませんでした。`, flags: 64 };
+    case 'BOX_EMPTY':
+      return { content: `⚠️ 第${tx.session}回目の **箱${tx.boxNumber}** はもう空（0枚）です。`, flags: 64 };
+    case 'ALL_EMPTY':
+      return { content: `⚠️ 第${tx.session}回目のくじ箱はすべて空（0枚）です。管理画面からリセットしてください。`, flags: 64 };
+    default:
+      return { content: '⚠️ おみくじの取得中にエラーが発生しました。', flags: 64 };
+  }
+}
+
+// /omikuji hiku [box]（簡易版 Embed + ワンタップボタン）
+export async function handleOmikujiHiku(interaction, rawBoxNumber = null) {
+  const user = interaction.member?.user || interaction.user || {};
+  const userId = user.id || '';
+  const userName = user.global_name || user.username || 'ユーザー';
+
+  if (!userId) {
+    return { content: '⚠️ ユーザー情報を取得できませんでした。', flags: 64 };
+  }
+
+  const hasBox = rawBoxNumber !== null && rawBoxNumber !== undefined && String(rawBoxNumber).trim() !== '';
+
+  let tx;
+  try {
+    tx = hasBox
+      ? await drawOmikujiTx(userId, userName, rawBoxNumber)
+      : await drawOmikujiRandomBox(userId, userName);
+  } catch (err) {
+    console.error('handleOmikujiHiku error:', err);
+    return { content: `⚠️ おみくじの取得中にエラーが発生しました: ${err.message}`, flags: 64 };
+  }
+
+  if (tx.status !== 'SUCCESS') {
+    const errPayload = formatDrawError(tx, rawBoxNumber);
+    // 1箱だけ空の場合はそのまま別の箱を引けるようにボタンも添付
+    if (tx.status === 'BOX_EMPTY') {
+      errPayload.components = buildQuickButtons({ totalRemaining: 1 });
+    }
+    return errPayload;
+  }
+
+  const siteUrl = (process.env.SITE_URL || '').replace(/\/$/, '');
+  const detailUrl = siteUrl ? `${siteUrl}/omikuji/list?num=${tx.number}` : '';
+
+  return {
+    embeds: [{
+      color: getFortuneColor(tx.fortune),
+      description: [
+        `第${tx.session}回目 <@${userId}>さんが**${tx.userDrawOrder}回目**のおみくじを箱${tx.boxNumber}から引きました！`,
+        `### 【${tx.fortune}】百籤 第${tx.number}番`,
+      ].join('\n'),
+    }],
+    components: buildQuickButtons({
+      boxNumber: tx.boxNumber,
+      boxRemaining: tx.boxRemaining,
+      totalRemaining: tx.totalRemaining,
+      detailUrl,
+    }),
+  };
+}
