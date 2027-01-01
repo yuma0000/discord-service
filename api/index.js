@@ -150,12 +150,9 @@ export default async function handler(req, res) {
     if (cid === 'omikuji_open_modal') {
       return res.status(200).json(getOmikujiModal());
     }
-    if (cid === 'omikuji_quick_random') {
-      return respondDeferred(res, interaction, () => handleOmikujiHiku(interaction, null));
-    }
     const boxMatch = cid.match(/^omikuji_quick_box_(\d+)$/);
     if (boxMatch) {
-      return respondDeferred(res, interaction, () => handleOmikujiHiku(interaction, Number(boxMatch[1])));
+      return await handleOmikujiHiku(interaction, Number(boxMatch[1]));
     }
   }
 
